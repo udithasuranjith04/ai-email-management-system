@@ -1,7 +1,6 @@
 {
   "id": "P01_RELIABILITY_WORKFLOW",
   "name": "P01 | Isolated Reliability Tests",
-  "active": false,
   "nodes": [
     {
       "id": "934db6db-81e5-522a-a4de-6e101891d81f",
@@ -133,5 +132,6 @@
     "executionOrder": "v1"
   },
   "nodeGroups": [],
+  "active": false,
   "pinData": {}
 }

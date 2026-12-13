@@ -1,7 +1,6 @@
 {
   "id": "P01_INSPECTOR_WORKFLOW",
   "name": "P01 | Evidence Inspector",
-  "active": false,
   "nodes": [
     {
       "id": "319e60f4-72f2-5f03-91e7-aac7c7a4483b",
@@ -51,7 +50,7 @@
       },
       "credentials": {
         "gmailOAuth2": {
-          "name": "REMAP gmailOAuth2"
+          "name": "REMAP Demo Gmail"
         }
       }
     },
@@ -92,7 +91,7 @@
       },
       "credentials": {
         "gmailOAuth2": {
-          "name": "REMAP gmailOAuth2"
+          "name": "REMAP Demo Gmail"
         }
       }
     },
@@ -120,7 +119,7 @@
       },
       "credentials": {
         "googleSheetsOAuth2Api": {
-          "name": "REMAP googleSheetsOAuth2Api"
+          "name": "REMAP Demo Sheets"
         }
       }
     },
@@ -157,7 +156,7 @@
       },
       "credentials": {
         "gmailOAuth2": {
-          "name": "REMAP gmailOAuth2"
+          "name": "REMAP Demo Gmail"
         }
       }
     },
@@ -195,7 +194,7 @@
       },
       "credentials": {
         "gmailOAuth2": {
-          "name": "REMAP gmailOAuth2"
+          "name": "REMAP Demo Gmail"
         }
       }
     }
@@ -281,5 +280,6 @@
       "description": "Read scoped fictional messages and preserve original labels; no downloads."
     }
   ],
+  "active": false,
   "pinData": {}
 }

@@ -1,16 +1,18 @@
-# Public contents — acceptance blocked
+# Public contents for approval
 
-QA branch contains un-deployed candidates and unresolved incident reports. No publication is authorized. Local infrastructure remains ignored and must not be deleted or published. Exact tracked files:
+Final controlled acceptance passed. No publication is authorized. Original source, eleven sanitized inactive workflow exports, fictional fixtures, reproducible tests, MIT License and curated evidence only. Private configuration, backups, original development history, raw executions and vendor implementation are excluded. Ignored local infrastructure is preserved and must not be published.
 
 ```text
 .gitignore
 CHANGELOG.md
 LICENSE
+PROJECT_STATUS.md
 PUBLIC_CONTENTS.md
 README.md
 THIRD_PARTY_NOTICES.md
 docs/architecture.md
 docs/business-requirements.md
+docs/completion-report.md
 docs/data-table-schema.json
 docs/demo-script.md
 docs/limitations.md
@@ -25,13 +27,16 @@ docs/setup-guide.md
 docs/test-results.md
 docs/troubleshooting.md
 evidence/acceptance-local-checks.json
+evidence/final-runtime-acceptance.json
 evidence/latest-runtime-incident.json
 evidence/release-checks.json
 evidence/verified-results.json
+evidence/workflow-validation.json
 patches/final-acceptance/README.md
 patches/final-acceptance/operations.json
 sample-data/concurrency-fixture.json
 sample-data/evaluation.json
+sample-data/final-live-acceptance.json
 sample-data/live-integration-fixtures.json
 screenshots/README.md
 src/core.js
@@ -59,4 +64,4 @@ workflows/supporting-workflows/reliability-workflow.json
 workflows/supporting-workflows/setup-workflow.json
 ```
 
-Historical summaries remain historical. See docs/runtime-acceptance-report.md. Generated local outputs/work are ignored. No raw sensitive execution logs, account credentials or actual instance resource identifiers are included in public evidence.
+Media remains uncaptured. Follow screenshots/README.md one screen at a time.

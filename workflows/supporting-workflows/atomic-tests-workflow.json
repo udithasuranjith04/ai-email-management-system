@@ -1,7 +1,6 @@
 {
   "id": "P01_ATOMIC_WORKFLOW",
   "name": "P01 | Atomic Claim Tests",
-  "active": false,
   "nodes": [
     {
       "id": "d5fec482-417d-5bc0-8157-eb5cda3361d1",
@@ -80,5 +79,6 @@
     "executionOrder": "v1"
   },
   "nodeGroups": [],
+  "active": false,
   "pinData": {}
 }

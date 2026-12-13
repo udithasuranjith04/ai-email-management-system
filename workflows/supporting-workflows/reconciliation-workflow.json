@@ -1,7 +1,6 @@
 {
   "id": "P01_RECONCILE_WORKFLOW",
   "name": "P01 | Reconcile Saved Draft",
-  "active": false,
   "nodes": [
     {
       "id": "85b9d6d6-4c42-5117-8247-9d6a4ce24cb3",
@@ -160,7 +159,7 @@
       },
       "credentials": {
         "gmailOAuth2": {
-          "name": "REMAP gmailOAuth2"
+          "name": "REMAP Demo Gmail"
         }
       }
     },
@@ -216,9 +215,12 @@
           "useAppend": false
         }
       },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
       "credentials": {
         "googleSheetsOAuth2Api": {
-          "name": "REMAP googleSheetsOAuth2Api"
+          "name": "REMAP Demo Sheets"
         }
       }
     },
@@ -281,7 +283,7 @@
       },
       "credentials": {
         "gmailOAuth2": {
-          "name": "REMAP gmailOAuth2"
+          "name": "REMAP Demo Gmail"
         }
       }
     },
@@ -462,7 +464,7 @@
       },
       "credentials": {
         "gmailOAuth2": {
-          "name": "REMAP gmailOAuth2"
+          "name": "REMAP Demo Gmail"
         }
       }
     },
@@ -485,7 +487,7 @@
       },
       "credentials": {
         "gmailOAuth2": {
-          "name": "REMAP gmailOAuth2"
+          "name": "REMAP Demo Gmail"
         }
       }
     },
@@ -508,7 +510,7 @@
       },
       "credentials": {
         "gmailOAuth2": {
-          "name": "REMAP gmailOAuth2"
+          "name": "REMAP Demo Gmail"
         }
       }
     },
@@ -531,7 +533,7 @@
       },
       "credentials": {
         "gmailOAuth2": {
-          "name": "REMAP gmailOAuth2"
+          "name": "REMAP Demo Gmail"
         }
       }
     },
@@ -837,5 +839,6 @@
       "description": "Verifies and repairs only the saved draft, category labels and keyed register under P01 ownership."
     }
   ],
+  "active": false,
   "pinData": {}
 }

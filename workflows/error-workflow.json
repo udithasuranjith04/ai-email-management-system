@@ -1,7 +1,6 @@
 {
   "id": "P01_ERROR_WORKFLOW",
   "name": "P01 | Error Handler",
-  "active": false,
   "nodes": [
     {
       "id": "6c4a7aab-39f2-5cae-ac7d-f9c8aed39781",
@@ -226,5 +225,6 @@
     "executionOrder": "v1"
   },
   "nodeGroups": [],
+  "active": false,
   "pinData": {}
 }

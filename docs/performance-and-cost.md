@@ -17,3 +17,7 @@ Migration procedure: clone into an inactive isolated validation workflow; retain
 Illustrative employee-time comparison only: three manual minutes versus one review minute implies two minutes saved. Employee handling time and business savings were not measured.
 
 Prices/deprecation checked 13 December 2026: [GPT-4o mini](https://developers.openai.com/api/docs/models/gpt-4o-mini), [GPT-5.4 mini](https://developers.openai.com/api/docs/models/gpt-5.4-mini).
+
+## Final acceptance timing cohort
+
+Separate fresh successful child measurements: original inquiry 13.617 s; ordinary Finance 12.608 s; sensitive Finance review 10.012 s; Partnership 10.808 s; overlap owner 13.323 s. Mean 12.074 s, observed range 10.012–13.617 s (n=5). These include child processing, not email arrival or earlier queue waits; they do not replace the historical n=12 cohort. Recovery 4.489 s / repeat 3.457 s; inquiry replay batch 4.656 s; real failed Sheets child 195.517 s. No reliable new token aggregate was captured, so the historical token-cost estimate remains explicitly historical rather than a fabricated final billing total.

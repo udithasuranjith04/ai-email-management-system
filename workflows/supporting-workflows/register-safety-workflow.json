@@ -1,7 +1,6 @@
 {
   "id": "P01_SAFETY_WORKFLOW",
   "name": "P01 | Register Safety Tests",
-  "active": false,
   "nodes": [
     {
       "id": "5dbdc6a2-904a-5b72-aeb7-99bcbbacf9e2",
@@ -68,7 +67,7 @@
       },
       "credentials": {
         "googleSheetsOAuth2Api": {
-          "name": "REMAP googleSheetsOAuth2Api"
+          "name": "REMAP Demo Sheets"
         }
       }
     },
@@ -100,7 +99,7 @@
       "executeOnce": true,
       "credentials": {
         "gmailOAuth2": {
-          "name": "REMAP gmailOAuth2"
+          "name": "REMAP Demo Gmail"
         }
       }
     },
@@ -132,7 +131,7 @@
       "executeOnce": true,
       "credentials": {
         "googleSheetsOAuth2Api": {
-          "name": "REMAP googleSheetsOAuth2Api"
+          "name": "REMAP Demo Sheets"
         }
       }
     },
@@ -212,5 +211,6 @@
     "executionOrder": "v1"
   },
   "nodeGroups": [],
+  "active": false,
   "pinData": {}
 }

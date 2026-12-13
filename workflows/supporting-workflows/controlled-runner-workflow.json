@@ -1,9 +1,9 @@
 {
   "id": "P01_RUNNER_WORKFLOW",
   "name": "P01 | Controlled Demo Runner",
-  "active": false,
   "nodes": [
     {
+      "parameters": {},
       "id": "62a9b85b-7295-5aff-b2b7-674febc45f54",
       "name": "Run Controlled Demo",
       "type": "n8n-nodes-base.manualTrigger",
@@ -11,10 +11,14 @@
       "position": [
         0,
         0
-      ],
-      "parameters": {}
+      ]
     },
     {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\"q_suffix\":\"subject:\\\"New business service inquiry\\\"\",\"test_fault\":\"\"}",
+        "options": {}
+      },
       "id": "0ca53de4-c944-5c3c-8634-66c1010d78dc",
       "name": "Controlled Demo Options",
       "type": "n8n-nodes-base.set",
@@ -22,14 +26,19 @@
       "position": [
         224,
         0
-      ],
-      "parameters": {
-        "mode": "raw",
-        "jsonOutput": "{\"q_suffix\":\"subject:EXTENDED2\",\"test_fault\":\"\"}",
-        "options": {}
-      }
+      ]
     },
     {
+      "parameters": {
+        "operation": "getAll",
+        "limit": 20,
+        "filters": {
+          "includeSpamTrash": false,
+          "q": "=subject:P01-DEMO -in:sent -in:drafts -from:me {{ $json.q_suffix }}",
+          "readStatus": "both"
+        },
+        "resource": "message"
+      },
       "id": "5054d02f-bc2b-592c-8f03-eb4bc1852c1a",
       "name": "Fetch P01 Demo Queue",
       "type": "n8n-nodes-base.gmail",
@@ -38,25 +47,16 @@
         448,
         0
       ],
-      "parameters": {
-        "resource": "message",
-        "operation": "getAll",
-        "returnAll": false,
-        "limit": 20,
-        "simple": true,
-        "filters": {
-          "q": "=subject:P01-DEMO -in:sent -in:drafts -from:me {{ $json.q_suffix }}",
-          "readStatus": "both",
-          "includeSpamTrash": false
-        }
-      },
       "credentials": {
         "gmailOAuth2": {
-          "name": "REMAP gmailOAuth2"
+          "name": "REMAP Demo Gmail"
         }
       }
     },
     {
+      "parameters": {
+        "jsCode": "return $input.all().map((i,index)=>{if(!/^[0-9a-f]+$/i.test(i.json.id||''))throw new Error('P01_INVALID_GMAIL_ID');return {json:{id:i.json.id,test_fault:$('Controlled Demo Options').first().json.test_fault||''},pairedItem:{item:index}};});"
+      },
       "id": "074b1f55-938b-57f8-8551-1943cb965012",
       "name": "Select Validated Demo IDs",
       "type": "n8n-nodes-base.code",
@@ -64,13 +64,29 @@
       "position": [
         672,
         0
-      ],
-      "parameters": {
-        "mode": "runOnceForAllItems",
-        "jsCode": "return $input.all().map((i,index)=>{if(!/^[0-9a-f]+$/i.test(i.json.id||''))throw new Error('P01_INVALID_GMAIL_ID');return {json:{id:i.json.id,test_fault:$('Controlled Demo Options').first().json.test_fault||''},pairedItem:{item:index}};});"
-      }
+      ]
     },
     {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "P01_MAIN_WORKFLOW",
+          "mode": "list",
+          "cachedResultName": "P01 | Intelligent Email Management"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
       "id": "7cdc2a94-9163-5236-bcbb-9bd34c87b40d",
       "name": "Process Each Demo Message",
       "type": "n8n-nodes-base.executeWorkflow",
@@ -79,18 +95,21 @@
         896,
         0
       ],
+      "onError": "continueRegularOutput",
+      "retryOnFail": false
+    },
+    {
+      "id": "7bc0f4c5-0869-552f-a40a-c9b92f7aaf4a",
+      "name": "Summarize Demo Queue Outcomes",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        0
+      ],
       "parameters": {
-        "source": "database",
-        "workflowId": {
-          "__rl": true,
-          "mode": "list",
-          "value": "P01_MAIN_WORKFLOW",
-          "cachedResultName": "P01 | Intelligent Email Management"
-        },
-        "mode": "each",
-        "options": {
-          "waitForSubWorkflow": true
-        }
+        "mode": "runOnceForAllItems",
+        "jsCode": "function summarizeQueueOutputs(outputs, requests) {\n  const outcomes = requests.map(request=>({message_id:request.json.id,processing_status:'reconciliation_required',execution_outcome:'failed',error_code:'P01_MISSING_CHILD_RECEIPT',requires_reconciliation:true}));\n  const seen=new Set();\n  for (const item of outputs) {\n    const r=item.json || {};\n    const pair=Array.isArray(item.pairedItem)?item.pairedItem[0]:item.pairedItem;\n    let index=Number.isInteger(pair?.item)?pair.item:requests.findIndex(x=>x.json.id===r.message_id);\n    if(index<0 || index>=requests.length || seen.has(index)) throw new Error('P01_QUEUE_PAIRING_UNRESOLVED');\n    seen.add(index);\n    const failed=Object.hasOwn(r,'error');\n    const inputError=failed && /P01_INVALID_GMAIL_ID|P01_EXPECT_ONE_CHILD_MESSAGE|P01_INVALID_TEST_CONTROL/.test(String(r.error?.message ?? r.error));\n    const status=failed ? (inputError?'failed':'reconciliation_required') : r.processing_status==='already_recorded' ? 'skipped' : ['completed','review_required','busy','reconciliation_required'].includes(r.processing_status) ? r.processing_status : 'reconciliation_required';\n    outcomes[index]={message_id:requests[index].json.id,processing_status:status,execution_outcome:failed?'failed':status==='busy'?'busy':status==='skipped'?'skipped':status==='reconciliation_required'?'needs_review':'completed',error_code:failed?(inputError?'P01_INVALID_GMAIL_ID':'P01_CHILD_FAILED'):status==='reconciliation_required'?'P01_CHECKPOINT_REVIEW_REQUIRED':'',requires_reconciliation:status==='reconciliation_required',child_execution_id:r.execution_id||item.metadata?.subExecution?.executionId||'',draft_created:r.draft_created===true};\n  }\n  return {total:outcomes.length,counts:outcomes.reduce((a,r)=>(a[r.processing_status]=(a[r.processing_status]||0)+1,a),{}),outcomes};\n}\nreturn [{json:summarizeQueueOutputs($input.all(),$('Select Validated Demo IDs').all())}];"
       }
     }
   ],
@@ -138,13 +157,26 @@
           }
         ]
       ]
+    },
+    "Process Each Demo Message": {
+      "main": [
+        [
+          {
+            "node": "Summarize Demo Queue Outcomes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "settings": {
     "executionTimeout": 600,
     "saveManualExecutions": true,
-    "executionOrder": "v1"
+    "executionOrder": "v1",
+    "binaryMode": "separate"
   },
   "nodeGroups": [],
+  "active": false,
   "pinData": {}
 }

@@ -1,5 +1,5 @@
 {
-  "status": "NOT DEPLOYED",
+  "status": "DEPLOYED",
   "reason": "n8n MCP tools became unavailable; fresh installed-contract validation and runtime tests required",
   "whole_workflow_retry": false,
   "draft_create_retry": false,
@@ -125,5 +125,6 @@
         }
       ]
     }
-  ]
+  ],
+  "deployment_date": "2026-12-13"
 }

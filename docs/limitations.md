@@ -15,7 +15,3 @@
 - Current Summary counts failed business rows, not historical recovered errors.
 - Screenshots/video/cover image are not captured or fabricated. Media placeholders remain explicit.
 - GPT-4o mini remains configured and was functional in recorded tests; checked provider documentation marks it deprecated. Migration remains a separately tested change.
-
-## Latest runtime acceptance update
-
-Publication remains on hold pending verification/recovery of real Sheets HTTP 503 execution SHEETS-INCIDENT. A saved draft/checkpoint was observed; current Google state and recovery have not been verified. Missing-ID invocations INPUT-INCIDENT-A/INPUT-INCIDENT-B and runner stop-on-child-error are separate issues. Narrow candidates in patches/final-acceptance/operations.json are NOT DEPLOYED; 19 local guard/reporting tests pass. Existing workflow exports are unchanged baseline artifacts. See runtime-acceptance-report.md. Do not claim latest successful E2E, new graph validation or recovery until actual authenticated tests resume.

@@ -13,7 +13,7 @@ Eleven portable sanitized inactive workflow exports; original JavaScript; reprod
 - Original fictional evaluation: category 34/35 (97.1%), priority 35/35; EVAL-030 mismatch retained.
 - Initial live cohort: category 8/10, priority 10/10; initial failures preserved in the curated account.
 - Fresh affected-case regression: 2/2, separate cohort.
-- Final recorded snapshot: 13 business rows, nine drafts, three review.
+- Earlier recorded snapshot: 13 business rows, nine drafts, three review.
 - Deterministic suite: 51 assertions. Export graph and clean-package checks recorded in evidence/release-checks.json.
 
 Recorded live successful child latency: mean 11.117 s, median 10.706 s, observed P95 13.787 s over 12 executions. Thirteen actual model calls were estimated at $0.00245775 total, approximately $0.189 per 1,000 similarly sized calls, excluding hosting and variable usage.
@@ -26,6 +26,6 @@ Two subject/header cases can fail closed during automatic reconciliation and req
 
 Screenshots, cover image and video have not been captured/generated. Their placeholders are explicit. GitHub/LinkedIn publication remains subject to owner approval.
 
-## Latest runtime acceptance update
+## Final runtime acceptance — 13 December 2026
 
-Publication remains on hold pending verification/recovery of real Sheets HTTP 503 execution SHEETS-INCIDENT. A saved draft/checkpoint was observed; current Google state and recovery have not been verified. Missing-ID invocations INPUT-INCIDENT-A/INPUT-INCIDENT-B and runner stop-on-child-error are separate issues. Narrow candidates in patches/final-acceptance/operations.json are NOT DEPLOYED; 19 local guard/reporting tests pass. Existing workflow exports are unchanged baseline artifacts. See runtime-acceptance-report.md. Do not claim latest successful E2E, new graph validation or recovery until actual authenticated tests resume.
+Recovered actual Sheets 503 without a duplicate draft/row; deployed missing-ID guard, bounded keyed upsert retries and per-message failure reporting. Verified original inquiry and duplicate replay, fresh Finance/Partnership cases, overlap and manual Google isolation. Final snapshot 20 business rows / 15 drafts / four review; original cohorts unchanged. All eleven graphs validated. Approved MIT License covers original work, copyright 2026 Uditha Suranjith. v1.0.0 remains a local controlled-demonstration release candidate; no tag, push or publication performed. See runtime-acceptance-report.md for scope and untested scenarios.

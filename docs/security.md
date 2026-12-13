@@ -16,6 +16,6 @@ Regex/content checks are conservative and incomplete. Native conditional ownersh
 
 Recurring processing remains disabled. No public tunnel, authentication weakening or external notifications are part of the project.
 
-## Latest runtime acceptance update
+## Final acceptance review
 
-Publication remains on hold pending verification/recovery of real Sheets HTTP 503 execution SHEETS-INCIDENT. A saved draft/checkpoint was observed; current Google state and recovery have not been verified. Missing-ID invocations INPUT-INCIDENT-A/INPUT-INCIDENT-B and runner stop-on-child-error are separate issues. Narrow candidates in patches/final-acceptance/operations.json are NOT DEPLOYED; 19 local guard/reporting tests pass. Existing workflow exports are unchanged baseline artifacts. See runtime-acceptance-report.md. Do not claim latest successful E2E, new graph validation or recovery until actual authenticated tests resume.
+Current eleven exports compile 29 Code bodies and pass the external-operation allowlist. The guard/retry/queue fixes are deployed and tested; no automatic sending, forwarding, deletion, archive or mark-read operation exists. Actual recovery and typed formula/string readback succeeded. n8n 3.5.6, localhost binding and OAuth callback/grants were operator-reviewed; MCP does not expose effective Docker/pruning or Google grant panels. Effective retention remains unverified. Raw demo execution logs remain private and may contain account identity. Do not publish them.

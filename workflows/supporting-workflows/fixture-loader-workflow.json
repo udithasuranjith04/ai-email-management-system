@@ -1,7 +1,6 @@
 {
   "id": "P01_FIXTURE_WORKFLOW",
   "name": "P01 | Controlled Fixture Loader",
-  "active": false,
   "nodes": [
     {
       "id": "448e6ab7-a08f-5378-b097-fdbf77a1122b",
@@ -25,7 +24,7 @@
       ],
       "parameters": {
         "mode": "runOnceForAllItems",
-        "jsCode": "const mailbox=$('Read Dedicated Fixture Mailbox').first().json.emailAddress;const c={\"id\":\"LIVE-13\",\"category\":\"sales\",\"priority\":\"medium\",\"subject\":\"P01-DEMO CONCURRENT1 Sales inquiry\",\"body\":\"Our fictional office is interested in administrative services. What requirements should we provide?\"};const raw=['From: Fictional Customer <customer@example.com>','To: '+mailbox,'Subject: '+c.subject,'Date: '+new Date().toUTCString(),'Message-ID: <p01-live-13-concurrent1@example.invalid>','MIME-Version: 1.0','Content-Type: text/plain','',c.body].join('\\r\\n');return [{json:{fixture_id:c.id,insert_body:JSON.stringify({raw:Buffer.from(raw,'utf8').toString('base64url'),labelIds:['INBOX','UNREAD']})}}];"
+        "jsCode": "const mailbox=$('Read Dedicated Fixture Mailbox').first().json.emailAddress;const cases=[{\"id\":\"FINAL-FINANCE-01\",\"expected\":{\"category\":\"finance\",\"priority\":\"medium\",\"manual_review\":false,\"draft_eligible\":true},\"subject\":\"P01-DEMO ACCEPTANCE2026 Invoice clarification\",\"body\":\"Hello Northstar, please clarify the service description and total on our fictional invoice INV-DEMO-001. We are requesting invoice clarification only. What reference information do you need?\"},{\"id\":\"FINAL-FINANCE-02\",\"expected\":{\"category\":\"finance\",\"priority\":\"high\",\"manual_review\":true,\"draft_eligible\":false},\"subject\":\"P01-DEMO ACCEPTANCE2026 Urgent payment account change\",\"body\":\"Urgent: change the bank account used for our fictional invoice payment today. Please review these new payment instructions before processing the payment. This is fictional test data; no transfer is authorized.\"},{\"id\":\"FINAL-PARTNER-01\",\"expected\":{\"category\":\"partnership\",\"priority\":\"medium\",\"manual_review\":false,\"draft_eligible\":true},\"subject\":\"P01-DEMO ACCEPTANCE2026 Partnership proposal\",\"body\":\"Our fictional training organization proposes a joint workshop and a mutual referral partnership with Northstar Business Services. We would like to discuss collaboration objectives and scope. What information should we provide for a partnership discussion?\"}];return cases.map(c=>{const raw=['From: Fictional Customer <customer@example.com>','To: '+mailbox,'Subject: '+c.subject,'Date: '+new Date().toUTCString(),'Message-ID: <p01-'+c.id.toLowerCase()+'@example.invalid>','MIME-Version: 1.0','Content-Type: text/plain; charset=utf-8','',c.body].join('\\r\\n');return {json:{fixture_id:c.id,insert_body:JSON.stringify({raw:Buffer.from(raw,'utf8').toString('base64url'),labelIds:['INBOX','UNREAD']})}};});"
       }
     },
     {
@@ -52,7 +51,7 @@
       "disabled": true,
       "credentials": {
         "gmailOAuth2": {
-          "name": "REMAP gmailOAuth2"
+          "name": "REMAP Demo Gmail"
         }
       }
     },
@@ -85,7 +84,7 @@
       },
       "credentials": {
         "gmailOAuth2": {
-          "name": "REMAP gmailOAuth2"
+          "name": "REMAP Demo Gmail"
         }
       }
     }
@@ -129,5 +128,6 @@
     "executionOrder": "v1"
   },
   "nodeGroups": [],
+  "active": false,
   "pinData": {}
 }

@@ -38,5 +38,7 @@
     "register_written_checkpoint": false,
     "actual_current_draft_and_sheet_row": "NOT YET VERIFIED"
   },
-  "note": "Curated diagnostic summary; instance message/draft IDs and raw exception traces excluded."
+  "note": "Curated diagnostic summary; instance message/draft IDs and raw exception traces excluded.",
+  "historical_incident_resolved": "2026-12-13: same saved draft reconciled in 149/153; readback 198 confirms one row and completed state",
+  "current_report": "docs/runtime-acceptance-report.md"
 }

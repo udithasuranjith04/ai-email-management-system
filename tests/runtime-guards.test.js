@@ -15,4 +15,4 @@ check('duplicate is skipped',()=>assert.equal(summarize([{json:{processing_statu
 check('busy remains retryable outcome',()=>assert.equal(summarize([{json:{processing_status:'busy'},pairedItem:{item:0}}],requests).outcomes[0].processing_status,'busy'));
 check('missing result cannot disappear silently',()=>assert.equal(summarize([],requests).counts.reconciliation_required,2));
 check('unpaired or duplicate outputs fail closed',()=>{assert.throws(()=>summarize([{json:{}}],requests),/PAIRING/);assert.throws(()=>summarize([{json:{},pairedItem:{item:0}},{json:{},pairedItem:{item:0}}],requests),/PAIRING/);});
-console.log(JSON.stringify({kind:'local unit tests of candidate guards/reporting; no n8n or Google actions',total:cases.length,passed:cases.length,failed:0},null,2));
+console.log(JSON.stringify({kind:'local unit tests of deployed guard/reporting functions; no n8n or Google actions',total:cases.length,passed:cases.length,failed:0},null,2));

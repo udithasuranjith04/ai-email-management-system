@@ -1,22 +1,15 @@
-# 2–3 minute narration and recording sequence
+# Tested 2–3 minute recording sequence
 
-Status: prepared, not recorded. Target 2:40–2:55 including short pauses on results. Use existing fictional messages and executions. Do not activate recurring processing or send an email for this recording.
+Use the dedicated demo account. Blur account identity, sender/recipient addresses, resource IDs, browser bookmarks and unrelated messages. No video or screenshots are claimed as captured. Keep all workflows inactive; never click Send.
 
-| Time | Exact shot | Narration |
+| Time | Screen | Narration |
 | --- | --- | --- |
-| 0:00–0:20 | Project title; P01 \| Intelligent Email Management Editor, inactive badge visible | “This is Project 01 in my Business Systems Specialist portfolio. Northstar Business Services is fictional. The aim is to reduce repetitive email handling while keeping employees responsible for communication.” |
-| 0:20–0:45 | Input paths, AI/parser and validated actions | “The workflow retrieves complete messages from a dedicated demonstration account. GPT-4o mini proposes a classification, and deterministic checks control labels, draft eligibility and register updates. The main manual-test path returns simulated results without Google writes.” |
-| 0:45–1:05 | Main execution 124 success; Gmail CONCURRENT1 Sales inquiry and P01/Sales label | “This actual controlled execution processed a fictional service inquiry. The original message stayed in the inbox and remained unread. Only P01 labels were changed.” |
-| 1:05–1:25 | Existing RUN1 Office hours draft, recipient and text only | “The response remains an editable Gmail draft addressed to the original sender. Safe acknowledgment text avoids invented prices, office hours or promises. An employee must review, edit and manually send it.” |
-| 1:25–1:45 | Actual Email Register and Summary | “The recorded snapshot contains thirteen registered messages, nine drafts and three manual-review cases. Stable keys support updates without duplicate rows. Formula-like incoming strings were verified as text.” |
-| 1:45–2:05 | Main execution 45 review output; urgent complaint labels | “Suspicious instructions are routed to review without an actionable draft. Serious complaints receive a high-priority label. Email text cannot give the model external action tools.” |
-| 2:05–2:25 | Main 123/124 overlap receipts; main 85, handler 87 and reconciliation 89 | “One of two overlapping executions acquired ownership. A deliberately failed log write was then recovered using the saved draft, without creating another.” |
-| 2:25–2:50 | Evaluation result table and repository README | “The original fictional evaluation matched thirty-four of thirty-five categories. The initial live cohort matched eight of ten. Those failures remain documented; affected cases were improved and retested separately. This is a verified controlled demonstration, not evidence of production readiness.” |
+| 0:00–0:20 | README / main workflow overview | “This fictional email operations project helps an employee classify messages, identify urgency, prepare drafts and maintain a register. A person reviews and sends every reply.” |
+| 0:20–0:55 | Recorded main 160: full message and validated result | “The controlled inquiry is retrieved in full and classified sales, medium priority. Independent rules validate the model output and require review for suspicious or sensitive content.” |
+| 0:55–1:20 | Dedicated Gmail original and draft | “Only mapped P01 labels are applied. This editable acknowledgment has the original sender as recipient. It makes no invented pricing or deadline promises.” |
+| 1:20–1:45 | Email Register and Summary | “The verified snapshot contains twenty business records, fifteen drafts and four review cases. Two security rows are excluded. Stable message keys support repeat-safe registration.” |
+| 1:45–2:05 | Runner complete manual run / replay 163 | “These already-processed messages return skipped. The tested replay creates no extra draft or register row.” |
+| 2:05–2:25 | Recovery 149/153 and overlap 190/191 | “A real Sheets 503 was recovered using its existing draft. Separately, overlapping runs produced one owner and one busy result. These are controlled tests, not crash-recovery guarantees.” |
+| 2:25–2:50 | Results and limitations | “The original fictional evaluation matched thirty-four of thirty-five categories; the initial live cohort matched eight of ten. Those results remain separate and unchanged. Recurring delivery and several production failures are untested. This is a verified controlled portfolio demonstration.” |
 
-Closing card: approved GitHub repository URL, once published; recorded video URL only when one exists. Keep account identity and credentials out of every shot. The exact capture list is in ../screenshots/README.md.
-
-During editing, distinguish the separate overlap and partial-failure examples with captions; they are different test executions. Recurring trigger delivery remains untested. The workflow is not being shown as an activated production inbox.
-
-## Recording gate
-
-Do not record a new success claim until the runtime acceptance blocker is cleared. Use the exact runner/input/node capture sequence in runtime-acceptance-report.md after recovery and a verified new operator-message execution.
+Exact repeat procedure is in runtime-acceptance-report.md. Show recorded successful 160 then live safe duplicate replay, rather than resetting state to stage another draft. No public URL should appear until publication is approved.

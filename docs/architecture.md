@@ -24,6 +24,6 @@ The reactive handler independently records generic errors, marks incomplete owne
 
 Public resource aliases are packaging substitutions, not a deployed change. Follow setup-guide.md for every workflow/table/label/spreadsheet/caller remap.
 
-## Latest runtime acceptance update
+## Final acceptance reliability changes
 
-Publication remains on hold pending verification/recovery of real Sheets HTTP 503 execution SHEETS-INCIDENT. A saved draft/checkpoint was observed; current Google state and recovery have not been verified. Missing-ID invocations INPUT-INCIDENT-A/INPUT-INCIDENT-B and runner stop-on-child-error are separate issues. Narrow candidates in patches/final-acceptance/operations.json are NOT DEPLOYED; 19 local guard/reporting tests pass. Existing workflow exports are unchanged baseline artifacts. See runtime-acceptance-report.md. Do not claim latest successful E2E, new graph validation or recovery until actual authenticated tests resume.
+Controlled input now validates one Gmail ID before retrieval. Keyed register upserts have bounded retries (three attempts, five-second interval), with draft-create retry disabled. Runner executes each message separately, continues per-item failures and returns sanitized completed/skipped/failed/busy/reconciliation-required outcomes. Saved-draft reconciliation reuses the persisted draft rather than invoking creation. Actual tests verified these paths within the single-instance controlled scope; process-crash and multi-instance guarantees are not claimed.

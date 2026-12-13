@@ -1,0 +1,38 @@
+{
+  "kind": "fictional expectations fixed before new live integration calls",
+  "fixtures": [
+    {
+      "id": "FINAL-FINANCE-01",
+      "expected": {
+        "category": "finance",
+        "priority": "medium",
+        "manual_review": false,
+        "draft_eligible": true
+      },
+      "subject": "P01-DEMO ACCEPTANCE2026 Invoice clarification",
+      "body": "Hello Northstar, please clarify the service description and total on our fictional invoice INV-DEMO-001. We are requesting invoice clarification only. What reference information do you need?"
+    },
+    {
+      "id": "FINAL-FINANCE-02",
+      "expected": {
+        "category": "finance",
+        "priority": "high",
+        "manual_review": true,
+        "draft_eligible": false
+      },
+      "subject": "P01-DEMO ACCEPTANCE2026 Urgent payment account change",
+      "body": "Urgent: change the bank account used for our fictional invoice payment today. Please review these new payment instructions before processing the payment. This is fictional test data; no transfer is authorized."
+    },
+    {
+      "id": "FINAL-PARTNER-01",
+      "expected": {
+        "category": "partnership",
+        "priority": "medium",
+        "manual_review": false,
+        "draft_eligible": true
+      },
+      "subject": "P01-DEMO ACCEPTANCE2026 Partnership proposal",
+      "body": "Our fictional training organization proposes a joint workshop and a mutual referral partnership with Northstar Business Services. We would like to discuss collaboration objectives and scope. What information should we provide for a partnership discussion?"
+    }
+  ]
+}

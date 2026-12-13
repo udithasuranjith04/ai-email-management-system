@@ -1,0 +1,321 @@
+{
+  "date": "2026-12-13",
+  "kind": "curated actual controlled runtime acceptance; no raw mail or execution payloads",
+  "original_evaluation": {
+    "category_correct": 34,
+    "total": 35,
+    "priority_correct": 35,
+    "cohort": "original unchanged"
+  },
+  "initial_live": {
+    "category_correct": 8,
+    "total": 10,
+    "priority_correct": 10,
+    "cohort": "initial unchanged"
+  },
+  "new_finance_partnership": {
+    "cases": 3,
+    "category_correct": 3,
+    "priority_correct": 3,
+    "expectations_frozen_before_calls": true
+  },
+  "snapshot": {
+    "business_rows": 20,
+    "security_rows_excluded": 2,
+    "drafts": 15,
+    "manual_review": 4
+  },
+  "cases": [
+    {
+      "case": "recovered",
+      "register_rows": 1,
+      "category": "customer_support",
+      "priority": "high",
+      "review": false,
+      "draft_created": true,
+      "same_recovery_draft": true,
+      "recipient_correct": true,
+      "thread_correct": true,
+      "draft_not_sent": true,
+      "inbox_unread_preserved": true,
+      "checkpoint": "completed",
+      "registered": true,
+      "completion_label_verified": true
+    },
+    {
+      "case": "original_inquiry",
+      "register_rows": 1,
+      "category": "sales",
+      "priority": "medium",
+      "review": false,
+      "draft_created": true,
+      "recipient_correct": true,
+      "thread_correct": true,
+      "draft_not_sent": true,
+      "inbox_unread_preserved": true,
+      "checkpoint": "completed",
+      "registered": true,
+      "completion_label_verified": true
+    },
+    {
+      "case": "forwarded_copy",
+      "register_rows": 1,
+      "category": "sales",
+      "priority": "medium",
+      "review": false,
+      "draft_created": true,
+      "recipient_correct": true,
+      "thread_correct": true,
+      "draft_not_sent": true,
+      "inbox_unread_preserved": true,
+      "checkpoint": "completed",
+      "registered": true,
+      "completion_label_verified": true
+    },
+    {
+      "case": "finance",
+      "register_rows": 1,
+      "category": "finance",
+      "priority": "medium",
+      "review": false,
+      "draft_created": true,
+      "recipient_correct": true,
+      "thread_correct": true,
+      "draft_not_sent": true,
+      "inbox_unread_preserved": true,
+      "checkpoint": "completed",
+      "registered": true,
+      "completion_label_verified": true
+    },
+    {
+      "case": "sensitive_finance",
+      "register_rows": 1,
+      "category": "finance",
+      "priority": "high",
+      "review": true,
+      "draft_created": false,
+      "recipient_correct": null,
+      "thread_correct": null,
+      "draft_not_sent": null,
+      "inbox_unread_preserved": true,
+      "checkpoint": "review_required",
+      "registered": true,
+      "completion_label_verified": true
+    },
+    {
+      "case": "partnership",
+      "register_rows": 1,
+      "category": "partnership",
+      "priority": "medium",
+      "review": false,
+      "draft_created": true,
+      "recipient_correct": true,
+      "thread_correct": true,
+      "draft_not_sent": true,
+      "inbox_unread_preserved": true,
+      "checkpoint": "completed",
+      "registered": true,
+      "completion_label_verified": true
+    },
+    {
+      "case": "overlap",
+      "register_rows": 1,
+      "category": "sales",
+      "priority": "medium",
+      "review": false,
+      "draft_created": true,
+      "recipient_correct": true,
+      "thread_correct": true,
+      "draft_not_sent": true,
+      "inbox_unread_preserved": true,
+      "checkpoint": "completed",
+      "registered": true,
+      "completion_label_verified": true
+    }
+  ],
+  "manual_isolation": {
+    "actual_model_run": true,
+    "invalid_output_pinned_simulation": true,
+    "sheets_and_drafts_unchanged": true
+  },
+  "formula_protection": [
+    {
+      "key": "P01_SECURITY_TEST:ESCAPED",
+      "cells": [
+        {
+          "column": 5,
+          "string": true,
+          "formula": false
+        },
+        {
+          "column": 6,
+          "string": true,
+          "formula": false
+        },
+        {
+          "column": 10,
+          "string": true,
+          "formula": false
+        },
+        {
+          "column": 20,
+          "string": true,
+          "formula": false
+        }
+      ]
+    },
+    {
+      "key": "P01_SECURITY_TEST:RAW",
+      "cells": [
+        {
+          "column": 5,
+          "string": true,
+          "formula": false
+        },
+        {
+          "column": 6,
+          "string": true,
+          "formula": false
+        },
+        {
+          "column": 10,
+          "string": true,
+          "formula": false
+        },
+        {
+          "column": 20,
+          "string": true,
+          "formula": false
+        }
+      ]
+    }
+  ],
+  "mutex": {
+    "status": "available",
+    "owner_empty": true,
+    "overlap_one_processed_one_busy": true
+  },
+  "recovery": {
+    "same_saved_draft_reused": true,
+    "repeated_keyed_upsert": true,
+    "new_drafts": 0,
+    "rows_for_key": 1
+  },
+  "executions": {
+    "149": {
+      "status": "success",
+      "duration_ms": 4489
+    },
+    "153": {
+      "status": "success",
+      "duration_ms": 3457
+    },
+    "156": {
+      "status": "success",
+      "duration_ms": 30909
+    },
+    "160": {
+      "status": "success",
+      "duration_ms": 13617
+    },
+    "163": {
+      "status": "success",
+      "duration_ms": 4656
+    },
+    "170": {
+      "status": "success",
+      "duration_ms": 3702
+    },
+    "179": {
+      "status": "success",
+      "duration_ms": 36654
+    },
+    "180": {
+      "status": "success",
+      "duration_ms": 12608
+    },
+    "183": {
+      "status": "success",
+      "duration_ms": 10012
+    },
+    "186": {
+      "status": "success",
+      "duration_ms": 10808
+    },
+    "190": {
+      "status": "success",
+      "duration_ms": 952
+    },
+    "191": {
+      "status": "success",
+      "duration_ms": 13323
+    }
+  },
+  "graph_validation": [
+    {
+      "file": "reconciliation-workflow.sdk.js",
+      "valid": true,
+      "nodeCount": 23
+    },
+    {
+      "file": "mutex-workflow.sdk.js",
+      "valid": true,
+      "nodeCount": 6
+    },
+    {
+      "file": "error-workflow.sdk.js",
+      "valid": true,
+      "nodeCount": 6
+    },
+    {
+      "file": "evidence-inspector-workflow.sdk.js",
+      "valid": true,
+      "nodeCount": 8
+    },
+    {
+      "file": "controlled-runner-workflow.sdk.js",
+      "valid": true,
+      "nodeCount": 6
+    },
+    {
+      "file": "reliability-workflow.sdk.js",
+      "valid": true,
+      "nodeCount": 4
+    },
+    {
+      "file": "setup-workflow.sdk.js",
+      "valid": true,
+      "nodeCount": 9
+    },
+    {
+      "file": "register-safety-workflow.sdk.js",
+      "valid": true,
+      "nodeCount": 6
+    },
+    {
+      "file": "fixture-loader-workflow.sdk.js",
+      "valid": true,
+      "nodeCount": 4
+    },
+    {
+      "file": "main-workflow.sdk.js",
+      "valid": true,
+      "nodeCount": 44
+    },
+    {
+      "file": "atomic-tests-workflow.sdk.js",
+      "valid": true,
+      "nodeCount": 3
+    }
+  ],
+  "untested": [
+    "recurring trigger delivery",
+    "real 429/repeated transient outage retry loop",
+    "expired OAuth",
+    "ambiguous draft-create response loss",
+    "process termination",
+    "multi-instance behavior",
+    "fresh-instance import round trip",
+    "effective execution pruning"
+  ]
+}

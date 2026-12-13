@@ -1,0 +1,61 @@
+{
+  "date": "2026-12-13",
+  "kind": "actual n8n MCP validation of portable graph representations; not a fresh-instance import",
+  "results": [
+    {
+      "file": "reconciliation-workflow.sdk.js",
+      "valid": true,
+      "nodeCount": 23
+    },
+    {
+      "file": "mutex-workflow.sdk.js",
+      "valid": true,
+      "nodeCount": 6
+    },
+    {
+      "file": "error-workflow.sdk.js",
+      "valid": true,
+      "nodeCount": 6
+    },
+    {
+      "file": "evidence-inspector-workflow.sdk.js",
+      "valid": true,
+      "nodeCount": 8
+    },
+    {
+      "file": "controlled-runner-workflow.sdk.js",
+      "valid": true,
+      "nodeCount": 6
+    },
+    {
+      "file": "reliability-workflow.sdk.js",
+      "valid": true,
+      "nodeCount": 4
+    },
+    {
+      "file": "setup-workflow.sdk.js",
+      "valid": true,
+      "nodeCount": 9
+    },
+    {
+      "file": "register-safety-workflow.sdk.js",
+      "valid": true,
+      "nodeCount": 6
+    },
+    {
+      "file": "fixture-loader-workflow.sdk.js",
+      "valid": true,
+      "nodeCount": 4
+    },
+    {
+      "file": "main-workflow.sdk.js",
+      "valid": true,
+      "nodeCount": 44
+    },
+    {
+      "file": "atomic-tests-workflow.sdk.js",
+      "valid": true,
+      "nodeCount": 3
+    }
+  ]
+}

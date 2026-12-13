@@ -12,7 +12,7 @@ Results are documented as separate cohorts:
 - Original 35-case fictional evaluation: 34/35 categories and 35/35 priorities.
 - Initial live 10-message cohort: 8/10 categories and 10/10 priorities.
 - After correcting the affected logic/prompt, a fresh two-case regression passed 2/2.
-- The final controlled snapshot contains 13 registered messages, nine drafts and three manual-review records.
+- The final controlled snapshot contains 20 business records, 15 drafts and four manual-review cases.
 
 The original errors remain in the evidence. They were not turned into successes by changing expectations. I also tested overlapping same-message execution and recovery using an existing saved draft.
 
@@ -44,6 +44,4 @@ Footer: “Fictional portfolio demonstration · Human review required”.
 
 Use a restrained diagram, not crowded node screenshots. Omit account identity, credential details, unsupported savings/accuracy badges and implied vendor endorsement. Design brief only: no cover image has been generated.
 
-## Latest runtime acceptance update
-
-Publication remains on hold pending verification/recovery of real Sheets HTTP 503 execution SHEETS-INCIDENT. A saved draft/checkpoint was observed; current Google state and recovery have not been verified. Missing-ID invocations INPUT-INCIDENT-A/INPUT-INCIDENT-B and runner stop-on-child-error are separate issues. Narrow candidates in patches/final-acceptance/operations.json are NOT DEPLOYED; 19 local guard/reporting tests pass. Existing workflow exports are unchanged baseline artifacts. See runtime-acceptance-report.md. Do not claim latest successful E2E, new graph validation or recovery until actual authenticated tests resume.
+Final controlled acceptance also verified same-draft recovery after an actual Sheets 503, per-message failure continuation, safe duplicate replay and overlap. Three fresh Finance/Partnership cases matched frozen expectations and are reported separately. The original 34/35 and initial live 8/10 category scores are unchanged. No customer outcomes or measured employee savings are claimed. Publication remains subject to owner approval.

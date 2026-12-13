@@ -1,6 +1,6 @@
 # Intelligent Email Management
 
-> **Latest acceptance ON HOLD:** execution SHEETS-INCIDENT hit a real Sheets 503 after saving a draft. Recovery and new end-to-end acceptance remain blocked by lost authenticated tool access. Candidate fixes are locally tested but not deployed. See [current report](docs/runtime-acceptance-report.md). Historical results below remain historical.
+> **Final controlled runtime acceptance passed.** Same-draft recovery, inquiry E2E and duplicate replay verified. [Evidence and tested demo procedure](docs/runtime-acceptance-report.md). Recurring processing and publication remain disabled.
 
 **Project 01 · Business Systems Specialist portfolio**
 
@@ -46,9 +46,11 @@ flowchart LR
 | Original fictional evaluation, real model, 35 cases | **34/35 categories (97.1%)**, **35/35 priorities**; original mismatch retained |
 | Initial live cohort, 10 messages | **8/10 categories**, **10/10 priorities**; two failures retained in evidence |
 | Affected-case retest after improvements | **2/2** categories/priorities; separate from earlier cohorts |
-| Final controlled integration snapshot | **13 messages registered, 9 drafts, 3 manual-review records** |
-| Final deterministic suite / workflow graphs | **51/51 tests**, **11/11 graphs valid** |
+| Final controlled integration snapshot | **20 business messages registered, 15 drafts, 4 manual-review records** |
+| Final deterministic suite / workflow graphs | **51/51 core + 19/19 guard tests**, **11/11 graphs valid** |
 | Successful live child latency, n=12 | Mean **11.117 s**, median **10.706 s**; observed P95 **13.787 s** |
+
+Current [runtime acceptance evidence](docs/runtime-acceptance-report.md) records recovery, actual labels/drafts/rows, multi-item continuation and replay. The new Finance/Partnership cohort matched 3/3 categories and priorities, separately from earlier cohorts.
 
 Curated historical results are in [evidence/verified-results.json](evidence/verified-results.json). Detailed traces remain private; offline reproduction uses fictional cached model fields. The initial category failures were corrected in the existing drafts and records. They are not counted as first-run successes. A separate concurrency test admitted one owner for two overlapping executions of the same message, producing one draft and one row. No exactly-once guarantee is claimed.
 
@@ -77,6 +79,8 @@ Import the sanitized workflow JSON through n8n, then follow [setup-guide.md](doc
 Local checks require Node.js and Git, with no package installation:
 ```sh
 node tests/core.test.js
+node tests/runtime-guards.test.js
+node tests/acceptance-patches.test.js
 node tests/replay-existing-evaluation.js
 node tests/audit-exports.js --check-only
 node tests/verify-release.js --check-only
@@ -85,7 +89,7 @@ Workflow graph validation uses the configured n8n MCP server. Local replay uses 
 
 ## Limits and responsible use
 
-The small synthetic datasets do not establish production accuracy or employee time savings. OAuth grants, running n8n version and effective instance retention need operator verification. The conditional mutex has no automatic expiry; ambiguous draft-create outcomes require manual reconciliation. Provider outages, token expiry, crash recovery and recurring trigger delivery remain untested.
+The small synthetic datasets do not establish production accuracy or employee time savings. The operator reviewed OAuth grants, callback and n8n 3.5.6; effective instance retention remains unverified. The conditional mutex has no automatic expiry; ambiguous draft-create outcomes require manual reconciliation. A real Sheets 503 was recovered; repeated outages, token expiry, crash recovery and recurring trigger delivery remain untested.
 
 GPT-4o mini remains functional but is marked deprecated in current provider documentation. [Performance and migration notes](docs/performance-and-cost.md) retain measured costs and a migration procedure. No model replacement was made.
 

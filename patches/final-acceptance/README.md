@@ -1,7 +1,5 @@
-# Candidate reliability patches — NOT DEPLOYED
+# Applied final acceptance patches
 
-These narrow operation bundles are prepared against saved baseline exports, not a fresh deployed edit. They require current n8n read/installed-contract validation before application. Do not import stale whole-workflow JSON or enable recurring processing.
+Applied and verified on 13 December 2026. operations.json is an historical change record, not a script to replay. Current workflow exports contain these changes. Run node tests/acceptance-patches.test.js and node tests/runtime-guards.test.js to verify export/source agreement and pure guard/reporting behavior.
 
-Run node tests/build-acceptance-patches.js, node tests/acceptance-patches.test.js and node tests/runtime-guards.test.js locally. These check pure guards/reporting and patch syntax/connections; they do not prove native continuation, backoff, Sheets idempotence or live recovery.
-
-Retries are limited to keyed register upserts under ownership (3 attempts, 5 seconds between). Native node retry is not status-selective; permanent errors may receive bounded attempts, never unlimited retries. Native transport backoff/timeouts may affect actual duration. No draft-create or whole-workflow retry is enabled. Unknown create outcomes still require reconciliation.
+Keyed Sheets upserts retry at most three attempts, five seconds apart. Native retries are not status-selective; transport timeouts can extend duration. No draft-create or whole-workflow retry is enabled. The real 503 was recovered using the existing saved draft. Repeated transient failures after deployment were not deliberately induced. Recurring processing remains disabled.

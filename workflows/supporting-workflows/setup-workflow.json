@@ -1,7 +1,6 @@
 {
   "id": "P01_SETUP_WORKFLOW",
   "name": "P01 | Demo Resource Setup",
-  "active": false,
   "nodes": [
     {
       "id": "3c32f157-e295-5708-9722-a0149741ad2e",
@@ -31,7 +30,7 @@
       "disabled": false,
       "credentials": {
         "gmailOAuth2": {
-          "name": "REMAP gmailOAuth2"
+          "name": "REMAP Demo Gmail"
         }
       }
     },
@@ -70,7 +69,7 @@
       "disabled": false,
       "credentials": {
         "gmailOAuth2": {
-          "name": "REMAP gmailOAuth2"
+          "name": "REMAP Demo Gmail"
         }
       }
     },
@@ -103,7 +102,7 @@
       },
       "credentials": {
         "gmailOAuth2": {
-          "name": "REMAP gmailOAuth2"
+          "name": "REMAP Demo Gmail"
         }
       }
     },
@@ -136,7 +135,7 @@
       },
       "credentials": {
         "googleSheetsOAuth2Api": {
-          "name": "REMAP googleSheetsOAuth2Api"
+          "name": "REMAP Demo Sheets"
         }
       }
     },
@@ -169,7 +168,7 @@
       "disabled": true,
       "credentials": {
         "googleSheetsOAuth2Api": {
-          "name": "REMAP googleSheetsOAuth2Api"
+          "name": "REMAP Demo Sheets"
         }
       }
     },
@@ -196,7 +195,7 @@
       },
       "credentials": {
         "googleSheetsOAuth2Api": {
-          "name": "REMAP googleSheetsOAuth2Api"
+          "name": "REMAP Demo Sheets"
         }
       }
     },
@@ -224,7 +223,7 @@
       "disabled": true,
       "credentials": {
         "googleSheetsOAuth2Api": {
-          "name": "REMAP googleSheetsOAuth2Api"
+          "name": "REMAP Demo Sheets"
         }
       }
     }
@@ -346,5 +345,6 @@
       "description": "Maintains portfolio labels and initializes the dedicated register headers, formulas and presentation."
     }
   ],
+  "active": false,
   "pinData": {}
 }

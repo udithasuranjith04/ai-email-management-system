@@ -9,3 +9,25 @@ Before release, rerun the local checks in setup-guide.md and inspect the final t
 Local Git author name is the approved copyright holder; author email is the fictional privacy-safe portfolio@example.invalid. Choose your GitHub-provided noreply identity before any approved publication if account-linked attribution is wanted.
 
 Recurring activation and LinkedIn posting are separate approvals. Runtime version/retention, callback and scope confirmation remain local operator checks, not evidence of production readiness.
+
+## Commands after separate content/publication approval
+
+Run from this public repository only. Review the QA tip, then advance its main branch without rewriting history:
+```sh
+git status --short
+git log --oneline --all -6
+git switch main
+git merge --ff-only qa/final-acceptance-preparation
+node tests/core.test.js
+node tests/runtime-guards.test.js
+node tests/acceptance-patches.test.js
+node tests/audit-exports.js --check-only
+node tests/verify-release.js --check-only
+```
+Create an empty GitHub repository named ai-email-management-system in the authenticated browser. Replace OWNER with the approved account, then verify the destination before pushing:
+```sh
+git remote add origin https://github.com/OWNER/ai-email-management-system.git
+git remote -v
+git push -u origin main
+```
+After the separately approved push, prepare a draft release with tag v1.0.0 targeting main. Copy docs/release-notes.md, attach only approved media, inspect the preview and request final publication approval. Do not force-push or copy development history/backups. These commands have not been executed.

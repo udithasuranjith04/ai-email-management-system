@@ -1,10 +1,10 @@
 # Setup and safe import
 
-This is a portable release of a verified controlled demonstration. The existing local working system was not rebuilt or changed. All 11 exported workflows are inactive; the Gmail trigger and fixture insertion remain disabled.
+This is a portable release of a verified controlled demonstration. The existing local working system was preserved, with narrow final acceptance reliability fixes. All 11 exported workflows are inactive; the Gmail trigger and fixture insertion remain disabled.
 
 ## Requirements
 
-Use local authenticated n8n, a dedicated demonstration Google account and your own secure OpenAI/Gmail/Sheets credentials. Recorded installed node versions: Gmail 2.2, Gmail Trigger 1.4, Sheets 4.7, Data Table 1.1, Code 2, Set 3.5, IF 2.4, LLM Chain 1.9, OpenAI Model 1.3 and Structured Parser 1.3. Exact running n8n application version remains operator verification; node versions are not the application version.
+Use local authenticated n8n, a dedicated demonstration Google account and your own secure OpenAI/Gmail/Sheets credentials. Recorded installed node versions: Gmail 2.2, Gmail Trigger 1.4, Sheets 4.7, Data Table 1.1, Code 2, Set 3.5, IF 2.4, LLM Chain 1.9, OpenAI Model 1.3 and Structured Parser 1.3. The operator reported n8n application version 3.5.6; node versions are distinct from that application version.
 
 ## Workflow roles
 
@@ -18,7 +18,7 @@ Use local authenticated n8n, a dedicated demonstration Google account and your o
 ## Remapping is mandatory
 
 1. Import JSON using n8n's workflow import interface. Keep imported workflows unpublished.
-2. Bind REMAP openAiApi, REMAP gmailOAuth2 and REMAP googleSheetsOAuth2Api to your secure credentials. Confirm the Google profiles identify the dedicated account before reading messages.
+2. Bind REMAP OpenAI, REMAP Demo Gmail and REMAP Demo Sheets to your secure credentials. Confirm the Google profiles identify the dedicated account before reading messages.
 3. Create Data Tables from data-table-schema.json. Replace P01_PROCESSING_TABLE, P01_MUTEX_TABLE and P01_TEST_TABLE locators everywhere. Seed exactly one mutex row with status=available and owner empty. Confirm its built-in id=1, or update both conditional claim/release filters.
 4. Replace each P01_*_WORKFLOW alias with the newly imported workflow's actual ID in Execute Workflow locators, main/reconciliation errorWorkflow settings, callerIds strings and Code allowlists. Preserve callerPolicy=workflowsFromAList. Do not use the shipped aliases as real runtime IDs.
 5. Resolve existing P01 labels before creating missing ones. Replace P01_LABEL_* placeholders in reconciliation's reviewed-category mapping with actual label IDs from your account. Main classification/completion resolves names dynamically.

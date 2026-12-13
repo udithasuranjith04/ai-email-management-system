@@ -1,7 +1,6 @@
 {
   "id": "P01_MUTEX_WORKFLOW",
   "name": "P01 | Execution Mutex",
-  "active": false,
   "nodes": [
     {
       "id": "9aca0626-b4ed-5655-968b-0e4b1cadf15b",
@@ -244,5 +243,6 @@
       "description": "A single pre-existing local row serializes P01 side effects; release requires the current owner."
     }
   ],
+  "active": false,
   "pinData": {}
 }
