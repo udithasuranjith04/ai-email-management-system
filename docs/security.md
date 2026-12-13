@@ -15,3 +15,7 @@ Running application version, actual Google grants/callback panel and effective i
 Regex/content checks are conservative and incomplete. Native conditional ownership was verified on the demonstration instance, not proven across all databases/versions. It has no automatic lease expiry; crashed ownership and ambiguous draft-create outcomes require stopped-owner/manual reconciliation.
 
 Recurring processing remains disabled. No public tunnel, authentication weakening or external notifications are part of the project.
+
+## Latest runtime acceptance update
+
+Publication remains on hold pending verification/recovery of real Sheets HTTP 503 execution SHEETS-INCIDENT. A saved draft/checkpoint was observed; current Google state and recovery have not been verified. Missing-ID invocations INPUT-INCIDENT-A/INPUT-INCIDENT-B and runner stop-on-child-error are separate issues. Narrow candidates in patches/final-acceptance/operations.json are NOT DEPLOYED; 19 local guard/reporting tests pass. Existing workflow exports are unchanged baseline artifacts. See runtime-acceptance-report.md. Do not claim latest successful E2E, new graph validation or recovery until actual authenticated tests resume.

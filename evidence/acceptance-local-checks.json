@@ -1,0 +1,28 @@
+{
+  "status": "BLOCKED for live acceptance",
+  "existing_deterministic_suite": {
+    "passed": 51,
+    "total": 51
+  },
+  "candidate_guard_reporting_unit_tests": {
+    "passed": 19,
+    "total": 19
+  },
+  "cached_original_replay": {
+    "category_correct": 34,
+    "priority_correct": 35,
+    "cases": 35,
+    "new_model_calls": 0
+  },
+  "candidate_patch_checks": "PASS local application/connections/JavaScript syntax for 3 workflow candidates",
+  "saved_baseline_export_audit": {
+    "workflows": 11,
+    "Code_bodies": 27,
+    "status": "PASS local structure/syntax/operation audit"
+  },
+  "fresh_installed_SDK_validation": "BLOCKED: MCP namespace unavailable",
+  "new_live_execution_ids": [],
+  "recovery_performed": false,
+  "deployed_workflow_changes": false,
+  "public_history_note": "Reported operator commit not found in attached checkout; history not reset or rewritten"
+}

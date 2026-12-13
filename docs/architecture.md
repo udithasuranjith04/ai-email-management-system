@@ -23,3 +23,7 @@ Body normalization is bounded; attachments are flagged without download and HTML
 The reactive handler independently records generic errors, marks incomplete owned processing for reconciliation and releases only the failed owner. It has no external alert destination. Only the internal mutex and error handler are published in the accepted working installation; all public templates are inactive.
 
 Public resource aliases are packaging substitutions, not a deployed change. Follow setup-guide.md for every workflow/table/label/spreadsheet/caller remap.
+
+## Latest runtime acceptance update
+
+Publication remains on hold pending verification/recovery of real Sheets HTTP 503 execution SHEETS-INCIDENT. A saved draft/checkpoint was observed; current Google state and recovery have not been verified. Missing-ID invocations INPUT-INCIDENT-A/INPUT-INCIDENT-B and runner stop-on-child-error are separate issues. Narrow candidates in patches/final-acceptance/operations.json are NOT DEPLOYED; 19 local guard/reporting tests pass. Existing workflow exports are unchanged baseline artifacts. See runtime-acceptance-report.md. Do not claim latest successful E2E, new graph validation or recovery until actual authenticated tests resume.

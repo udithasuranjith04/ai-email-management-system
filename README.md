@@ -1,5 +1,7 @@
 # Intelligent Email Management
 
+> **Latest acceptance ON HOLD:** execution SHEETS-INCIDENT hit a real Sheets 503 after saving a draft. Recovery and new end-to-end acceptance remain blocked by lost authenticated tool access. Candidate fixes are locally tested but not deployed. See [current report](docs/runtime-acceptance-report.md). Historical results below remain historical.
+
 **Project 01 · Business Systems Specialist portfolio**
 
 A fictional email-operations demonstration for **Northstar Business Services**, built with local n8n, Gmail, Google Sheets and GPT-4o mini. It helps an employee classify correspondence, identify urgency, prepare a reply draft and track processing. The employee reviews, edits and manually sends every reply.

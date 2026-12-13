@@ -35,3 +35,7 @@ evidence/verified-results.json preserves compact historical counts and distincti
 NOT TESTED: recurring Gmail trigger delivery, provider outage/429, expired/revoked OAuth, lost create response, process-kill/multi-instance recovery and fresh-instance round-trip import. Simulated AI-failure metadata tested real state handling; it was not a provider outage. Two noncritical reconciliation subject edges require manual review.
 
 No new Google action, recurring run or model evaluation was performed when preparing this clean release.
+
+## Latest runtime acceptance update
+
+Publication remains on hold pending verification/recovery of real Sheets HTTP 503 execution SHEETS-INCIDENT. A saved draft/checkpoint was observed; current Google state and recovery have not been verified. Missing-ID invocations INPUT-INCIDENT-A/INPUT-INCIDENT-B and runner stop-on-child-error are separate issues. Narrow candidates in patches/final-acceptance/operations.json are NOT DEPLOYED; 19 local guard/reporting tests pass. Existing workflow exports are unchanged baseline artifacts. See runtime-acceptance-report.md. Do not claim latest successful E2E, new graph validation or recovery until actual authenticated tests resume.

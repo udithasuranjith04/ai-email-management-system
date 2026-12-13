@@ -16,3 +16,7 @@ Status: prepared, not recorded. Target 2:40–2:55 including short pauses on res
 Closing card: approved GitHub repository URL, once published; recorded video URL only when one exists. Keep account identity and credentials out of every shot. The exact capture list is in ../screenshots/README.md.
 
 During editing, distinguish the separate overlap and partial-failure examples with captions; they are different test executions. Recurring trigger delivery remains untested. The workflow is not being shown as an activated production inbox.
+
+## Recording gate
+
+Do not record a new success claim until the runtime acceptance blocker is cleared. Use the exact runner/input/node capture sequence in runtime-acceptance-report.md after recovery and a verified new operator-message execution.

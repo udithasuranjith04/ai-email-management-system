@@ -1,0 +1,129 @@
+{
+  "status": "NOT DEPLOYED",
+  "reason": "n8n MCP tools became unavailable; fresh installed-contract validation and runtime tests required",
+  "whole_workflow_retry": false,
+  "draft_create_retry": false,
+  "patches": [
+    {
+      "workflowId": "P01_MAIN_WORKFLOW",
+      "operations": [
+        {
+          "type": "addNode",
+          "node": {
+            "name": "Validate Controlled Gmail ID",
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+              -940,
+              352
+            ],
+            "parameters": {
+              "mode": "runOnceForAllItems",
+              "jsCode": "function validateControlledRequests(items) {\n  if (!Array.isArray(items) || items.length !== 1) throw new Error('P01_EXPECT_ONE_CHILD_MESSAGE: use Controlled Demo Runner with one Gmail ID per child.');\n  const request = items[0]?.json;\n  if (!request || typeof request.id !== 'string' || !/^[0-9a-f]{10,32}$/i.test(request.id)) {\n    throw new Error('P01_INVALID_GMAIL_ID: Controlled Demo Input requires a Gmail id; use Controlled Demo Runner, or Manual Trigger for isolated simulation.');\n  }\n  const fault = request.test_fault ?? '';\n  if (!['','after_draft'].includes(fault)) throw new Error('P01_INVALID_TEST_CONTROL');\n  return [{json:{id:request.id,test_fault:fault},pairedItem:{item:0}}];\n}\nreturn validateControlledRequests($input.all());"
+            }
+          }
+        },
+        {
+          "type": "removeConnection",
+          "source": "Controlled Demo Input",
+          "target": "Retrieve Complete Demo Email"
+        },
+        {
+          "type": "addConnection",
+          "source": "Controlled Demo Input",
+          "target": "Validate Controlled Gmail ID"
+        },
+        {
+          "type": "addConnection",
+          "source": "Validate Controlled Gmail ID",
+          "target": "Retrieve Complete Demo Email"
+        },
+        {
+          "type": "addNodeGroup",
+          "name": "Validate Controlled Input",
+          "nodeNames": [
+            "Validate Controlled Gmail ID",
+            "Retrieve Complete Demo Email"
+          ],
+          "description": "Reject invalid controlled IDs before Gmail retrieval; no Google request on invalid input."
+        },
+        {
+          "type": "setNodeSettings",
+          "nodeName": "Upsert Email Register",
+          "settings": {
+            "retryOnFail": true,
+            "maxTries": 3,
+            "waitBetweenTries": 5000
+          }
+        },
+        {
+          "type": "updateNodeParameters",
+          "nodeName": "Return Live Processing Receipt",
+          "replace": true,
+          "parameters": {
+            "mode": "runOnceForAllItems",
+            "jsCode": "if(!$input.first().json.released)throw new Error('P01_MUTEX_RELEASE_FAILED'); const e=$('Normalize and Validate Email').first().json;let r=null; if($('Validate and Route Results').isExecuted)r=$('Validate and Route Results').first().json; let draft_id=''; if($('Prepare Human Review Draft').isExecuted)draft_id=$('Prepare Human Review Draft').first().json.id||''; return [{json:{message_id:e.message_id,thread_id:e.thread_id,processing_status:r?r.processing_status:(['completed','review_required'].includes($('Read Prior Processing State').first().json.status)?'already_recorded':'reconciliation_required'),category:r?.category,priority:r?.priority,manual_review:r?.manual_review,draft_created:!!draft_id,draft_id,execution_id:String($execution.id),processing_duration_ms:Date.now()-new Date(e.processing_started_at).getTime(),mutex_released:true}}];"
+          }
+        }
+      ]
+    },
+    {
+      "workflowId": "P01_RUNNER_WORKFLOW",
+      "operations": [
+        {
+          "type": "setNodeSettings",
+          "nodeName": "Process Each Demo Message",
+          "settings": {
+            "onError": "continueRegularOutput",
+            "retryOnFail": false
+          }
+        },
+        {
+          "type": "updateNodeParameters",
+          "nodeName": "Controlled Demo Options",
+          "replace": true,
+          "parameters": {
+            "mode": "raw",
+            "jsonOutput": "{\"q_suffix\":\"subject:\\\"New business service inquiry\\\"\",\"test_fault\":\"\"}",
+            "options": {}
+          }
+        },
+        {
+          "type": "addNode",
+          "node": {
+            "name": "Summarize Demo Queue Outcomes",
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+              1100,
+              0
+            ],
+            "parameters": {
+              "mode": "runOnceForAllItems",
+              "jsCode": "function summarizeQueueOutputs(outputs, requests) {\n  const outcomes = requests.map(request=>({message_id:request.json.id,processing_status:'reconciliation_required',execution_outcome:'failed',error_code:'P01_MISSING_CHILD_RECEIPT',requires_reconciliation:true}));\n  const seen=new Set();\n  for (const item of outputs) {\n    const r=item.json || {};\n    const pair=Array.isArray(item.pairedItem)?item.pairedItem[0]:item.pairedItem;\n    let index=Number.isInteger(pair?.item)?pair.item:requests.findIndex(x=>x.json.id===r.message_id);\n    if(index<0 || index>=requests.length || seen.has(index)) throw new Error('P01_QUEUE_PAIRING_UNRESOLVED');\n    seen.add(index);\n    const failed=Object.hasOwn(r,'error');\n    const inputError=failed && /P01_INVALID_GMAIL_ID|P01_EXPECT_ONE_CHILD_MESSAGE|P01_INVALID_TEST_CONTROL/.test(String(r.error?.message ?? r.error));\n    const status=failed ? (inputError?'failed':'reconciliation_required') : r.processing_status==='already_recorded' ? 'skipped' : ['completed','review_required','busy','reconciliation_required'].includes(r.processing_status) ? r.processing_status : 'reconciliation_required';\n    outcomes[index]={message_id:requests[index].json.id,processing_status:status,execution_outcome:failed?'failed':status==='busy'?'busy':status==='skipped'?'skipped':status==='reconciliation_required'?'needs_review':'completed',error_code:failed?(inputError?'P01_INVALID_GMAIL_ID':'P01_CHILD_FAILED'):status==='reconciliation_required'?'P01_CHECKPOINT_REVIEW_REQUIRED':'',requires_reconciliation:status==='reconciliation_required',child_execution_id:r.execution_id||item.metadata?.subExecution?.executionId||'',draft_created:r.draft_created===true};\n  }\n  return {total:outcomes.length,counts:outcomes.reduce((a,r)=>(a[r.processing_status]=(a[r.processing_status]||0)+1,a),{}),outcomes};\n}\nreturn [{json:summarizeQueueOutputs($input.all(),$('Select Validated Demo IDs').all())}];"
+            }
+          }
+        },
+        {
+          "type": "addConnection",
+          "source": "Process Each Demo Message",
+          "target": "Summarize Demo Queue Outcomes"
+        }
+      ]
+    },
+    {
+      "workflowId": "P01_RECONCILE_WORKFLOW",
+      "operations": [
+        {
+          "type": "setNodeSettings",
+          "nodeName": "Reconcile Register by Message Key",
+          "settings": {
+            "retryOnFail": true,
+            "maxTries": 3,
+            "waitBetweenTries": 5000
+          }
+        }
+      ]
+    }
+  ]
+}

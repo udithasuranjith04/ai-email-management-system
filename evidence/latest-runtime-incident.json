@@ -1,0 +1,42 @@
+{
+  "status": "BLOCKED pending restored authenticated n8n access",
+  "observed_before_connector_loss": true,
+  "related": {
+    "parent_QUEUE_INCIDENT": "stopped with first child failure; remaining items not confirmed processed",
+    "handler_ERROR_HANDLER_INCIDENT": "actual reactive success: independent record and incomplete-state marker",
+    "mutex_child_OWNER_RELEASE_INCIDENT": "successful matching-owner release",
+    "mutex_snapshot": "available, empty owner"
+  },
+  "execution_INPUT_INCIDENT_B": {
+    "cause": "manual invocation of Controlled Demo Input without id",
+    "failed_before": "successful Gmail retrieval",
+    "classification": "incorrect invocation plus missing preflight guard"
+  },
+  "execution_INPUT_INCIDENT_A": {
+    "cause": "same missing-ID manual invocation",
+    "started_utc": "2026-12-13T07:31:19.738Z"
+  },
+  "runner_filter_at_failure": "subject:EXTENDED2; did not select the operator new business inquiry",
+  "recovery_performed": false,
+  "full_replay_performed": false,
+  "execution_SHEETS_INCIDENT": {
+    "status": "error",
+    "mode": "integrated",
+    "started_utc": "2026-12-13T07:34:03.081Z",
+    "stopped_utc": "2026-12-13T07:37:18.598Z",
+    "node": "Upsert Email Register",
+    "http_status": 503,
+    "provider_status": "UNAVAILABLE",
+    "failing_phase": "native GoogleSheet.getData read",
+    "provider_internal_cause": "undetermined",
+    "subject": "P01-DEMO EXTENDED2 Full body support",
+    "category": "customer_support",
+    "priority": "high",
+    "draft_id_saved": true,
+    "register_intent_saved": true,
+    "state_status": "reconciliation_required",
+    "register_written_checkpoint": false,
+    "actual_current_draft_and_sheet_row": "NOT YET VERIFIED"
+  },
+  "note": "Curated diagnostic summary; instance message/draft IDs and raw exception traces excluded."
+}

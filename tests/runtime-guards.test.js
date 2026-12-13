@@ -1,0 +1,18 @@
+const assert=require('node:assert/strict');
+const {validateControlledRequests:guard,summarizeQueueOutputs:summarize}=require('../src/runtime-guards');
+const cases=[];const check=(name,fn)=>{fn();cases.push(name);};
+const valid='abcdef0123456789';
+for(const id of [undefined,null,123,'',' ','invalid','abc','abcdef1234\n'])check('reject '+JSON.stringify(id),()=>assert.throws(()=>guard([{json:{id}}]),/P01_INVALID_GMAIL_ID/));
+check('reject no items',()=>assert.throws(()=>guard([]),/P01_EXPECT_ONE_CHILD_MESSAGE/));
+check('reject multiple items',()=>assert.throws(()=>guard([{json:{id:valid}},{json:{id:valid}}]),/P01_EXPECT_ONE_CHILD_MESSAGE/));
+check('valid ID only',()=>assert.deepEqual(guard([{json:{id:valid,execution_mode:'live',unsafe:true}}])[0].json,{id:valid,test_fault:''}));
+check('trusted existing fault control',()=>assert.equal(guard([{json:{id:valid,test_fault:'after_draft'}}])[0].json.test_fault,'after_draft'));
+check('reject unsupported fault',()=>assert.throws(()=>guard([{json:{id:valid,test_fault:'send'}}]),/P01_INVALID_TEST_CONTROL/));
+const requests=[{json:{id:valid}},{json:{id:'0123456789abcdef'}}];
+check('failure and later success reported',()=>{const r=summarize([{json:{error:'503 provider data not echoed'},pairedItem:{item:0}},{json:{processing_status:'completed',execution_id:'fixture-child',draft_created:true},pairedItem:{item:1}}],requests);assert.equal(r.total,2);assert.equal(r.outcomes[0].processing_status,'reconciliation_required');assert.equal(r.outcomes[1].processing_status,'completed');assert(!JSON.stringify(r).includes('provider data'));});
+check('invalid invocation is explicit failure',()=>assert.equal(summarize([{json:{error:'P01_INVALID_GMAIL_ID'},pairedItem:{item:0}}],requests).outcomes[0].processing_status,'failed'));
+check('duplicate is skipped',()=>assert.equal(summarize([{json:{processing_status:'already_recorded'},pairedItem:{item:0}}],requests).outcomes[0].processing_status,'skipped'));
+check('busy remains retryable outcome',()=>assert.equal(summarize([{json:{processing_status:'busy'},pairedItem:{item:0}}],requests).outcomes[0].processing_status,'busy'));
+check('missing result cannot disappear silently',()=>assert.equal(summarize([],requests).counts.reconciliation_required,2));
+check('unpaired or duplicate outputs fail closed',()=>{assert.throws(()=>summarize([{json:{}}],requests),/PAIRING/);assert.throws(()=>summarize([{json:{},pairedItem:{item:0}},{json:{},pairedItem:{item:0}}],requests),/PAIRING/);});
+console.log(JSON.stringify({kind:'local unit tests of candidate guards/reporting; no n8n or Google actions',total:cases.length,passed:cases.length,failed:0},null,2));
