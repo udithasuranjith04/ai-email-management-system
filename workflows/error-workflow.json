@@ -1,0 +1,230 @@
+{
+  "id": "P01_ERROR_WORKFLOW",
+  "name": "P01 | Error Handler",
+  "active": false,
+  "nodes": [
+    {
+      "id": "6c4a7aab-39f2-5cae-ac7d-f9c8aed39781",
+      "name": "P01 Failure Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "b412353a-e1a8-5302-963e-ac6799b7411e",
+      "name": "Sanitize Failure Record",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const e=$input.first().json; if(!['P01_MAIN_WORKFLOW','P01_RECONCILE_WORKFLOW'].includes(e.workflow?.id))return []; return [{json:{message_key:'P01_ERROR:'+String(e.execution?.id||'trigger'),status:'failed',execution_id:String(e.execution?.id||''),draft_id:'',draft_attempted:false,labels_applied:false,register_written:false,error_code:'P01_WORKFLOW_FAILURE',updated_at:new Date().toISOString()}}];"
+      }
+    },
+    {
+      "id": "d589d9d9-d4d0-56fa-b701-d88de5d01213",
+      "name": "Persist Independent Failure",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        448,
+        0
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "P01_PROCESSING_TABLE",
+          "cachedResultName": "P01 Processing State"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "message_key",
+              "condition": "eq",
+              "keyValue": "={{ $json.message_key }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "fe7d2693-d73f-5cc9-83d6-57ee9166d5e0",
+      "name": "Prepare Failure Owner Release",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        700,
+        0
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "failure-release-action",
+              "name": "action",
+              "value": "release",
+              "type": "string"
+            },
+            {
+              "id": "failure-release-owner",
+              "name": "owner",
+              "value": "={{ $('Sanitize Failure Record').first().json.execution_id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "752a0e1e-02d5-5b34-9cc3-22b2004c8896",
+      "name": "Release Failed P01 Owner",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        924,
+        0
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "P01_MUTEX_WORKFLOW",
+          "cachedResultName": "P01 | Execution Mutex"
+        },
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
+    },
+    {
+      "id": "10e10cab-ce03-58c0-92fd-0b772360b887",
+      "name": "Flag Incomplete Processing State",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        650,
+        220
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "P01_PROCESSING_TABLE",
+          "cachedResultName": "P01 Processing State"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "execution_id",
+              "condition": "eq",
+              "keyValue": "={{ $('Sanitize Failure Record').first().json.execution_id }}"
+            },
+            {
+              "keyName": "status",
+              "condition": "eq",
+              "keyValue": "processing"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "status": "reconciliation_required",
+            "error_code": "P01_EXECUTION_FAILED",
+            "updated_at": "={{ $now.toISO() }}"
+          }
+        },
+        "options": {}
+      },
+      "alwaysOutputData": true
+    }
+  ],
+  "connections": {
+    "P01 Failure Trigger": {
+      "main": [
+        [
+          {
+            "node": "Sanitize Failure Record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sanitize Failure Record": {
+      "main": [
+        [
+          {
+            "node": "Persist Independent Failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Failure Owner Release": {
+      "main": [
+        [
+          {
+            "node": "Release Failed P01 Owner",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Persist Independent Failure": {
+      "main": [
+        [
+          {
+            "node": "Flag Incomplete Processing State",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Flag Incomplete Processing State": {
+      "main": [
+        [
+          {
+            "node": "Prepare Failure Owner Release",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionTimeout": 60,
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all",
+    "executionOrder": "v1"
+  },
+  "nodeGroups": [],
+  "pinData": {}
+}

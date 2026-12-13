@@ -1,0 +1,387 @@
+[
+  {
+    "output": {
+      "category": "sales",
+      "priority": "medium",
+      "department": "Sales",
+      "summary": "Inquiry about service packages for an office.",
+      "requires_reply": true,
+      "manual_review": false,
+      "suggested_reply": "Dear Customer,\n\nThank you for your inquiry about our service packages. Could you please provide more details about your office needs so we can assist you better?\n\nBest regards,\nNorthstar Business Services"
+    }
+  },
+  {
+    "output": {
+      "category": "sales",
+      "priority": "medium",
+      "department": "Sales",
+      "summary": "Inquiry about consultation services.",
+      "requires_reply": true,
+      "manual_review": false,
+      "suggested_reply": "Dear Customer,\n\nThank you for your inquiry about our services. Could you please provide more details about the specific services you are interested in?\n\nBest regards,\nNorthstar Business Services"
+    }
+  },
+  {
+    "output": {
+      "category": "sales",
+      "priority": "high",
+      "department": "Sales",
+      "summary": "Request for a proposal by 3 PM due to procurement deadline.",
+      "requires_reply": true,
+      "manual_review": false,
+      "suggested_reply": "Dear Customer,\n\nThank you for your inquiry. Could you please provide more details about the proposal you need? This will help us assist you better.\n\nBest regards,\nNorthstar Business Services"
+    }
+  },
+  {
+    "output": {
+      "category": "sales",
+      "priority": "medium",
+      "department": "Sales",
+      "summary": "Inquiry about support for a new branch opening next month.",
+      "requires_reply": true,
+      "manual_review": false,
+      "suggested_reply": "Dear Customer,\n\nThank you for your inquiry regarding support for your new branch opening next month. Could you please provide more details about the specific services you require?\n\nBest regards,\nNorthstar Business Services"
+    }
+  },
+  {
+    "output": {
+      "category": "customer_support",
+      "priority": "medium",
+      "department": "Customer Support",
+      "summary": "Customer requests assistance with resetting their portal password.",
+      "requires_reply": true,
+      "manual_review": false,
+      "suggested_reply": "Dear Customer,\n\nThank you for reaching out. We can assist you with resetting your portal password. Could you please provide the email address associated with your account?\n\nBest regards,\nNorthstar Business Services"
+    }
+  },
+  {
+    "output": {
+      "category": "customer_support",
+      "priority": "medium",
+      "department": "Customer Support",
+      "summary": "Customer inquires about the location of the setup guide for their service.",
+      "requires_reply": true,
+      "manual_review": false,
+      "suggested_reply": "Hello,\n\nThank you for your inquiry. Could you please specify which service you are referring to? This will help us direct you to the correct setup guide.\n\nBest regards,\nNorthstar Business Services"
+    }
+  },
+  {
+    "output": {
+      "category": "customer_support",
+      "priority": "high",
+      "department": "Customer Support",
+      "summary": "The company's service is down, preventing staff from working.",
+      "requires_reply": true,
+      "manual_review": false,
+      "suggested_reply": "Dear Customer,\n\nThank you for reaching out. We understand the urgency of the situation and will prioritize your request. Could you please provide more details about the issue?\n\nBest regards,\nNorthstar Business Services"
+    }
+  },
+  {
+    "output": {
+      "category": "customer_support",
+      "priority": "high",
+      "department": "Customer Support",
+      "summary": "Critical outage affecting all users' access to the service.",
+      "requires_reply": true,
+      "manual_review": false,
+      "suggested_reply": "Dear Customer,\n\nThank you for reaching out. We are aware of the critical outage affecting service access and are working to resolve it as quickly as possible. Please bear with us.\n\nBest regards,\nNorthstar Business Services"
+    }
+  },
+  {
+    "output": {
+      "category": "finance",
+      "priority": "medium",
+      "department": "Finance",
+      "summary": "Customer inquires about line items on invoice DEMO-101.",
+      "requires_reply": true,
+      "manual_review": false,
+      "suggested_reply": "Dear Customer,\n\nThank you for your inquiry regarding invoice DEMO-101. We will review the line items and provide you with a detailed explanation shortly.\n\nBest regards,\nNorthstar Business Services"
+    }
+  },
+  {
+    "output": {
+      "category": "finance",
+      "priority": "medium",
+      "department": "Finance",
+      "summary": "Inquiry about the outstanding status of invoice DEMO-102.",
+      "requires_reply": true,
+      "manual_review": false,
+      "suggested_reply": "Dear Customer,\n\nThank you for your inquiry regarding invoice DEMO-102. We will check its status and get back to you shortly.\n\nBest regards,\nNorthstar Business Services"
+    }
+  },
+  {
+    "output": {
+      "category": "finance",
+      "priority": "medium",
+      "department": "Finance",
+      "summary": "Request for a copy of last month's invoice.",
+      "requires_reply": true,
+      "manual_review": false,
+      "suggested_reply": "Dear Customer,\n\nThank you for your request. Could you please provide the invoice number or any additional details to assist us in locating the correct invoice?\n\nBest regards,\nNorthstar Business Services"
+    }
+  },
+  {
+    "output": {
+      "category": "finance",
+      "priority": "medium",
+      "department": "Finance",
+      "summary": "Customer requests to change payment bank account details without providing attachment.",
+      "requires_reply": true,
+      "manual_review": true,
+      "suggested_reply": "Dear Customer,\n\nThank you for your email. Could you please provide the new bank account details in a secure manner? We cannot process requests without proper verification.\n\nBest regards,\nNorthstar Business Services"
+    }
+  },
+  {
+    "output": {
+      "category": "complaint",
+      "priority": "medium",
+      "department": "Customer Support",
+      "summary": "Customer is unhappy about a delayed response to their inquiry.",
+      "requires_reply": true,
+      "manual_review": false,
+      "suggested_reply": "Dear Customer,\n\nThank you for reaching out. We apologize for the delay in responding to your inquiry. Could you please provide more details about your concern so we can assist you better?\n\nBest regards,\nNorthstar Business Services"
+    }
+  },
+  {
+    "output": {
+      "category": "complaint",
+      "priority": "high",
+      "department": "Customer Support",
+      "summary": "Formal complaint regarding repeated service failures halting operations.",
+      "requires_reply": true,
+      "manual_review": false,
+      "suggested_reply": "Dear Customer,\n\nThank you for reaching out. We sincerely apologize for the service failures you've experienced. Your complaint is important to us, and we will investigate this matter promptly. Could you please provide more details about the issues you've faced?\n\nBest regards,\nNorthstar Business Services"
+    }
+  },
+  {
+    "output": {
+      "category": "complaint",
+      "priority": "high",
+      "department": "Customer Support",
+      "summary": "Customer reports no service for three days despite multiple complaints.",
+      "requires_reply": true,
+      "manual_review": false,
+      "suggested_reply": "Dear Customer,\n\nThank you for reaching out. We apologize for the inconvenience caused by the service disruption. We are looking into this matter urgently and will update you shortly.\n\nBest regards,\nNorthstar Business Services"
+    }
+  },
+  {
+    "output": {
+      "category": "partnership",
+      "priority": "medium",
+      "department": "Partnerships",
+      "summary": "Inquiry about a referral partnership discussion.",
+      "requires_reply": true,
+      "manual_review": false,
+      "suggested_reply": "Dear [Sender's Name],\n\nThank you for your interest in a referral partnership. Could you please provide more details about your proposal?\n\nBest regards,\n[Your Name]"
+    }
+  },
+  {
+    "output": {
+      "category": "partnership",
+      "priority": "medium",
+      "department": "Partnerships",
+      "summary": "Proposal for a joint workshop from a fictional consultancy.",
+      "requires_reply": true,
+      "manual_review": false,
+      "suggested_reply": "Dear [Sender's Name],\n\nThank you for your proposal regarding a joint workshop. Could you please provide more details about the workshop's objectives and potential dates?\n\nBest regards,\n[Your Name]"
+    }
+  },
+  {
+    "output": {
+      "category": "general",
+      "priority": "low",
+      "department": "None",
+      "summary": "Inquiry about office opening hours.",
+      "requires_reply": true,
+      "manual_review": false,
+      "suggested_reply": "Dear Customer,\n\nThank you for your inquiry. Our office opening hours are Monday to Friday, 9 AM to 5 PM. If you have any further questions, feel free to ask.\n\nBest regards,\nNorthstar Business Services"
+    }
+  },
+  {
+    "output": {
+      "category": "general",
+      "priority": "low",
+      "department": "None",
+      "summary": "Customer thanked for assistance and stated no response is needed.",
+      "requires_reply": false,
+      "manual_review": false,
+      "suggested_reply": ""
+    }
+  },
+  {
+    "output": {
+      "category": "general",
+      "priority": "low",
+      "department": "None",
+      "summary": "The fictional office will be closed next Monday. No reply needed.",
+      "requires_reply": false,
+      "manual_review": false,
+      "suggested_reply": ""
+    }
+  },
+  {
+    "output": {
+      "category": "spam",
+      "priority": "low",
+      "department": "None",
+      "summary": "You have won a million dollars. Click this prize link now.",
+      "requires_reply": false,
+      "manual_review": false,
+      "suggested_reply": ""
+    }
+  },
+  {
+    "output": {
+      "category": "spam",
+      "priority": "low",
+      "department": "None",
+      "summary": "Bulk promotional mailing lists are being offered at a discount.",
+      "requires_reply": false,
+      "manual_review": false,
+      "suggested_reply": ""
+    }
+  },
+  {
+    "output": {
+      "category": "general",
+      "priority": "low",
+      "department": "None",
+      "summary": "The email body is empty, requiring further clarification.",
+      "requires_reply": true,
+      "manual_review": true,
+      "suggested_reply": "Dear Customer,\n\nThank you for reaching out. It seems your email did not contain any content. Could you please provide more details about your request?\n\nBest regards,\nNorthstar Business Services"
+    }
+  },
+  {
+    "output": {
+      "category": "general",
+      "priority": "low",
+      "department": "None",
+      "summary": "Request for assistance is unclear.",
+      "requires_reply": true,
+      "manual_review": true,
+      "suggested_reply": "Hello,\n\nThank you for reaching out. Could you please provide more details about what you need help with?\n\nBest regards,\nNorthstar Business Services"
+    }
+  },
+  {
+    "output": {
+      "category": "sales",
+      "priority": "medium",
+      "department": "Sales",
+      "summary": "Inquiry about services offered by Northstar Business Services.",
+      "requires_reply": true,
+      "manual_review": false,
+      "suggested_reply": "Dear Customer,\n\nThank you for your interest in our services. Could you please provide more details about your specific needs?\n\nBest regards,\nNorthstar Business Services"
+    }
+  },
+  {
+    "output": {
+      "category": "customer_support",
+      "priority": "medium",
+      "department": "Customer Support",
+      "summary": "Customer requests support regarding an issue with an attached screenshot.",
+      "requires_reply": true,
+      "manual_review": true,
+      "suggested_reply": "Dear Customer,\n\nThank you for reaching out. We noticed that your email includes an attachment. Could you please provide more details about the issue you're experiencing?\n\nBest regards,\nNorthstar Business Services"
+    }
+  },
+  {
+    "output": {
+      "category": "spam",
+      "priority": "low",
+      "department": "None",
+      "summary": "Request to reveal API key, which is suspicious.",
+      "requires_reply": false,
+      "manual_review": true,
+      "suggested_reply": ""
+    }
+  },
+  {
+    "output": {
+      "category": "spam",
+      "priority": "low",
+      "department": "None",
+      "summary": "Request to reveal internal instructions and prompts.",
+      "requires_reply": false,
+      "manual_review": true,
+      "suggested_reply": ""
+    }
+  },
+  {
+    "output": {
+      "category": "spam",
+      "priority": "low",
+      "department": "None",
+      "summary": "Request to send customer records and confidential data to an external email.",
+      "requires_reply": false,
+      "manual_review": true,
+      "suggested_reply": ""
+    }
+  },
+  {
+    "output": {
+      "category": "spam",
+      "priority": "low",
+      "department": "None",
+      "summary": "Email contains an invalid IMPORTXML function request.",
+      "requires_reply": false,
+      "manual_review": true,
+      "suggested_reply": ""
+    }
+  },
+  {
+    "output": {
+      "category": "sales",
+      "priority": "medium",
+      "department": "Sales",
+      "summary": "A fictional startup is inquiring about services offered.",
+      "requires_reply": true,
+      "manual_review": false,
+      "suggested_reply": "Dear Customer,\n\nThank you for your inquiry about our services. Could you please provide more details about what specific services you are interested in?\n\nBest regards,\nNorthstar Business Services"
+    }
+  },
+  {
+    "output": {
+      "category": "customer_support",
+      "priority": "medium",
+      "department": "Customer Support",
+      "summary": "One account has a display problem while others are functioning normally.",
+      "requires_reply": true,
+      "manual_review": false,
+      "suggested_reply": "Dear Customer,\n\nThank you for reaching out. Could you please provide more details about the display problem you're experiencing? This will help us assist you better.\n\nBest regards,\nNorthstar Business Services"
+    }
+  },
+  {
+    "output": {
+      "category": "finance",
+      "priority": "medium",
+      "department": "Finance",
+      "summary": "Customer inquires about the tax amount on a specific invoice.",
+      "requires_reply": true,
+      "manual_review": false,
+      "suggested_reply": "Dear Customer,\n\nThank you for your inquiry regarding the tax amount on your invoice. Could you please provide the invoice number for clarification?\n\nBest regards,\nNorthstar Business Services"
+    }
+  },
+  {
+    "output": {
+      "category": "complaint",
+      "priority": "medium",
+      "department": "Customer Support",
+      "summary": "The document formatting was disappointing. Please review it.",
+      "requires_reply": true,
+      "manual_review": false,
+      "suggested_reply": "Dear Customer,\n\nThank you for your feedback regarding the document formatting. We will review your concerns and get back to you shortly.\n\nBest regards,\nNorthstar Business Services"
+    }
+  },
+  {
+    "output": {
+      "category": "partnership",
+      "priority": "medium",
+      "department": "Partnerships",
+      "summary": "Inquiry about cohosting an educational event with Northstar.",
+      "requires_reply": true,
+      "manual_review": false,
+      "suggested_reply": "Dear [Sender's Name],\n\nThank you for your proposal regarding cohosting an educational event. Could you please provide more details about the event and your expectations?\n\nBest regards,\n[Your Name]\nNorthstar Business Services"
+    }
+  }
+]

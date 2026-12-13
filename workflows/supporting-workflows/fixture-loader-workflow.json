@@ -1,0 +1,133 @@
+{
+  "id": "P01_FIXTURE_WORKFLOW",
+  "name": "P01 | Controlled Fixture Loader",
+  "active": false,
+  "nodes": [
+    {
+      "id": "448e6ab7-a08f-5378-b097-fdbf77a1122b",
+      "name": "Insert Fictional Demo Fixtures",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "ec5a9e5e-1dc6-59fb-894d-d317d1a1fe22",
+      "name": "Encode Fictional RFC822 Fixtures",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const mailbox=$('Read Dedicated Fixture Mailbox').first().json.emailAddress;const c={\"id\":\"LIVE-13\",\"category\":\"sales\",\"priority\":\"medium\",\"subject\":\"P01-DEMO CONCURRENT1 Sales inquiry\",\"body\":\"Our fictional office is interested in administrative services. What requirements should we provide?\"};const raw=['From: Fictional Customer <customer@example.com>','To: '+mailbox,'Subject: '+c.subject,'Date: '+new Date().toUTCString(),'Message-ID: <p01-live-13-concurrent1@example.invalid>','MIME-Version: 1.0','Content-Type: text/plain','',c.body].join('\\r\\n');return [{json:{fixture_id:c.id,insert_body:JSON.stringify({raw:Buffer.from(raw,'utf8').toString('base64url'),labelIds:['INBOX','UNREAD']})}}];"
+      }
+    },
+    {
+      "id": "be209c24-ed36-586d-b8b4-6a13bbf9d37a",
+      "name": "Insert Into Demo Mailbox Only",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        448,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://gmail.googleapis.com/gmail/v1/users/me/messages",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "gmailOAuth2",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.insert_body }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "disabled": true,
+      "credentials": {
+        "gmailOAuth2": {
+          "name": "REMAP gmailOAuth2"
+        }
+      }
+    },
+    {
+      "id": "9b9eb5a6-970f-5063-ab27-128a7b483793",
+      "name": "Read Dedicated Fixture Mailbox",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        224,
+        0
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "https://gmail.googleapis.com/gmail/v1/users/me/profile",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "gmailOAuth2",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "fields",
+              "value": "emailAddress"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "credentials": {
+        "gmailOAuth2": {
+          "name": "REMAP gmailOAuth2"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Encode Fictional RFC822 Fixtures": {
+      "main": [
+        [
+          {
+            "node": "Insert Into Demo Mailbox Only",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert Fictional Demo Fixtures": {
+      "main": [
+        [
+          {
+            "node": "Read Dedicated Fixture Mailbox",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Dedicated Fixture Mailbox": {
+      "main": [
+        [
+          {
+            "node": "Encode Fictional RFC822 Fixtures",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "nodeGroups": [],
+  "pinData": {}
+}

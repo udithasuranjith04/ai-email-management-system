@@ -1,0 +1,137 @@
+{
+  "id": "P01_RELIABILITY_WORKFLOW",
+  "name": "P01 | Isolated Reliability Tests",
+  "active": false,
+  "nodes": [
+    {
+      "id": "934db6db-81e5-522a-a4de-6e101891d81f",
+      "name": "Run Isolated State Test",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "b1f7428e-3524-5b2e-b433-d6a81e8f8045",
+      "name": "Stable Duplicate Fixture",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        0
+      ],
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\"message_key\":\"P01_TEST_DUPLICATE_001\",\"status\":\"completed\",\"draft_attempted\":true,\"draft_id\":\"SIMULATED_DRAFT_ONLY\"}",
+        "options": {}
+      }
+    },
+    {
+      "id": "c7a0db58-d1d3-5636-8db4-08fb79411fb6",
+      "name": "Allow Unseen Test Message",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        448,
+        0
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "rowNotExists",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "P01_TEST_TABLE",
+          "cachedResultName": "P01 Isolated Reliability Test State"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "message_key",
+              "keyValue": "={{ $json.message_key }}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "159efc6a-b596-5e80-a0a7-c4d3e64ab50e",
+      "name": "Persist Simulated Completed Result",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        672,
+        0
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "P01_TEST_TABLE",
+          "cachedResultName": "P01 Isolated Reliability Test State"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "message_key",
+              "condition": "eq",
+              "keyValue": "={{ $json.message_key }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        },
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Run Isolated State Test": {
+      "main": [
+        [
+          {
+            "node": "Stable Duplicate Fixture",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Stable Duplicate Fixture": {
+      "main": [
+        [
+          {
+            "node": "Allow Unseen Test Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Allow Unseen Test Message": {
+      "main": [
+        [
+          {
+            "node": "Persist Simulated Completed Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "nodeGroups": [],
+  "pinData": {}
+}

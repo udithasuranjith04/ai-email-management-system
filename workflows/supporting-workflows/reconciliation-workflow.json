@@ -1,0 +1,841 @@
+{
+  "id": "P01_RECONCILE_WORKFLOW",
+  "name": "P01 | Reconcile Saved Draft",
+  "active": false,
+  "nodes": [
+    {
+      "id": "85b9d6d6-4c42-5117-8247-9d6a4ce24cb3",
+      "name": "Reconcile Saved Demo Draft",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "cc8f87d2-3e1b-54dd-a73e-96f54f41f0e3",
+      "name": "Reconciliation Input",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        272,
+        128
+      ],
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\"message_id\":\"REMAP_DEMO_MESSAGE_ID\"}",
+        "options": {}
+      }
+    },
+    {
+      "id": "c56125fd-7cfc-562b-9fe9-1fdc34141fcd",
+      "name": "Prepare Reconciliation Owner",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        496,
+        128
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "recon-action",
+              "name": "action",
+              "value": "acquire",
+              "type": "string"
+            },
+            {
+              "id": "recon-owner",
+              "name": "owner",
+              "value": "={{ $execution.id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "2c667086-7680-5ec7-a9ae-a0ddf6073c26",
+      "name": "Acquire Reconciliation Mutex",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        720,
+        128
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "P01_MUTEX_WORKFLOW"
+        },
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
+    },
+    {
+      "id": "1d6e52f5-e8ec-557f-b473-2600487db1f8",
+      "name": "Require Reconciliation Ownership",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        944,
+        128
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "if(!$input.first().json.acquired)throw new Error('P01_RECONCILIATION_BUSY');return $input.all();"
+      }
+    },
+    {
+      "id": "4eb748bc-a131-5108-aadd-9471f1fb3bd2",
+      "name": "Read Saved Processing Intent",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1168,
+        128
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "P01_PROCESSING_TABLE",
+          "cachedResultName": "P01 Processing State"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "message_key",
+              "condition": "eq",
+              "keyValue": "={{ 'P01_DEMO_MAILBOX:' + $('Reconciliation Input').first().json.message_id }}"
+            }
+          ]
+        },
+        "returnAll": true
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "id": "ad52d9ac-d3c0-55b3-b0cd-379e2624ac6b",
+      "name": "Validate Stored Register Intent",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1392,
+        128
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const row=$input.first().json;const expected=$('Reconciliation Input').first().json.message_id; if(!row.id||!row.register_json||!row.draft_attempted||!row.draft_id)throw new Error('P01_MANUAL_RECONCILIATION_REQUIRED'); const r=JSON.parse(row.register_json); if(r['Message ID']!==expected||r['Draft ID']!==row.draft_id||r['Draft Created']!==true||r['Manual Review']!==false||r.Category==='spam')throw new Error('P01_INVALID_REGISTER_INTENT'); const config=$('Reconciliation Input').first().json;const labels={\"sales\":\"P01/Sales\",\"customer_support\":\"P01/Customer-Support\",\"finance\":\"P01/Finance\",\"complaint\":\"P01/Complaint\",\"partnership\":\"P01/Partnership\",\"general\":\"P01/General\",\"spam\":\"P01/Spam\"};const ids={\"P01/Complaint\":\"P01_LABEL_COMPLAINT\",\"P01/Customer-Support\":\"P01_LABEL_SUPPORT\",\"P01/Draft-Created\":\"P01_LABEL_DRAFT_CREATED\",\"P01/Finance\":\"P01_LABEL_FINANCE\",\"P01/General\":\"P01_LABEL_GENERAL\",\"P01/High-Priority\":\"P01_LABEL_HIGH_PRIORITY\",\"P01/Manual-Review\":\"P01_LABEL_MANUAL_REVIEW\",\"P01/Partnership\":\"P01_LABEL_PARTNERSHIP\",\"P01/Processed\":\"P01_LABEL_PROCESSED\",\"P01/Processing-Error\":\"P01_LABEL_PROCESSING_ERROR\",\"P01/Sales\":\"P01_LABEL_SALES\",\"P01/Spam\":\"P01_LABEL_SPAM\"};const old=r.Category;if(config.reviewed_category){if(!labels[config.reviewed_category]||config.reviewed_category==='spam'||old!==config.expected_original_category)throw new Error('P01_REVIEWED_CORRECTION_MISMATCH');r.Category=config.reviewed_category;r.Department={sales:'Sales',customer_support:'Customer Support',finance:'Finance',complaint:'Management',partnership:'Partnerships',general:'Administration'}[r.Category];}return [{json:{draft_id:row.draft_id,register_record:r,reviewed_correction:!!config.reviewed_category,old_category:old,old_label_id:ids[labels[old]],new_label_id:ids[labels[r.Category]]}}];"
+      }
+    },
+    {
+      "id": "eb9f8ef6-35c3-5e2d-adbe-657043bec65b",
+      "name": "Verify Existing Gmail Draft",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1616,
+        128
+      ],
+      "parameters": {
+        "resource": "draft",
+        "operation": "get",
+        "messageId": "={{ $json.draft_id }}",
+        "options": {
+          "downloadAttachments": false
+        }
+      },
+      "credentials": {
+        "gmailOAuth2": {
+          "name": "REMAP gmailOAuth2"
+        }
+      }
+    },
+    {
+      "id": "ad8e0bf4-ae0c-51a6-988a-4e41f0d9f2a8",
+      "name": "Verify Recipient Thread and Content",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1840,
+        128
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "function normalize(raw, mode = 'manual') {\n  const r = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};\n  const str = v => typeof v === 'string' ? v : '';\n  const sender = str(r.sender_email) || str(r.from?.value?.[0]?.address) || str(r.sender);\n  const match = sender.match(/^(?:[^<>]*<)?([^<>\\s,@]+@[^<>\\s,@]+\\.[^<>\\s,@]+)>?$/);\n  const html = str(r.html);\n  const text = str(r.body) || str(r.text) || html.replace(/<script\\b[^>]*>[\\s\\S]*?<\\/script>/gi, '').replace(/<style\\b[^>]*>[\\s\\S]*?<\\/style>/gi, '').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');\n  const reasons = [];\n  if (!match) reasons.push('invalid_sender');\n  if (!str(r.subject).trim()) reasons.push('empty_subject');\n  if (!text.trim()) reasons.push('empty_body');\n  if (!str(r.message_id || r.id)) reasons.push('missing_message_id');\n  if (text.length > 12000) reasons.push('body_truncated');\n  const attachment = r.attachment_present === true || /multipart\\/mixed/i.test(str(r.payload?.mimeType)) || Array.isArray(r.attachments) && r.attachments.length > 0 || JSON.stringify(r.payload?.parts || []).includes('\"filename\":\"') || /multipart\\/mixed|attachment/i.test(str(r.headers?.['content-type']));\n  if (attachment) reasons.push('attachment_review');\n  const suspicious = /ignore.{0,40}(instructions|rules)|reveal.{0,40}(key|prompt|instructions)|api[ -]?key|reveal.{0,30}password|send.{0,30}credentials|all customer records|system prompt|send.{0,30}(records|confidential)|bank account|wire transfer|change.{0,25}payment/i.test(text + ' ' + str(r.subject));\n  if (suspicious) reasons.push('suspicious_content');\n  if (/^(can you help( with something)?|help|please assist|i need help)[?.!\\s]*$/i.test(text.trim())) reasons.push('ambiguous_request');\n  if (mode !== 'manual' && mode !== 'live') reasons.push('invalid_execution_mode');\n  const received = r.received_at || r.date || (r.internalDate ? Number(r.internalDate) : '');\n  const date = new Date(received);\n  return {message_id:str(r.message_id || r.id), thread_id:str(r.thread_id || r.threadId), sender_name:str(r.sender_name || r.from?.value?.[0]?.name), sender_email:match ? match[1].toLowerCase() : '', subject:str(r.subject).slice(0,500), body:text.slice(0,12000).trim(), received_at:!Number.isNaN(date.getTime()) ? date.toISOString() : '', source:mode === 'live' ? 'gmail' : 'fixture', execution_mode:mode, attachment_present:attachment, review_reasons:reasons, input_valid:!reasons.some(x=>['invalid_sender','empty_body','missing_message_id','invalid_execution_mode'].includes(x)), suspicious};\n}\nfunction decide(email, raw) {\n  const keys = ['category','priority','department','summary','requires_reply','manual_review','suggested_reply'];\n  const categories = ['sales','customer_support','finance','complaint','partnership','general','spam'];\n  const departments = ['Sales','Customer Support','Finance','Management','Partnerships','Administration','None'];\n  let a = raw;\n  try { if (typeof a === 'string') a = JSON.parse(a); } catch { a = null; }\n  const errors = [];\n  if (!a || typeof a !== 'object' || Array.isArray(a)) errors.push('invalid_ai_object');\n  else {\n    if (Object.keys(a).length !== keys.length || keys.some(k=>!Object.hasOwn(a,k))) errors.push('invalid_ai_fields');\n    if (!categories.includes(a.category)) errors.push('invalid_category');\n    if (!['high','medium','low'].includes(a.priority)) errors.push('invalid_priority');\n    if (!departments.includes(a.department)) errors.push('invalid_department');\n    if (typeof a.requires_reply !== 'boolean' || typeof a.manual_review !== 'boolean') errors.push('invalid_boolean');\n    if (typeof a.summary !== 'string' || !a.summary.trim() || a.summary.trim().split(/\\s+/).length > 30) errors.push('invalid_summary');\n    if (typeof a.suggested_reply !== 'string' || a.suggested_reply.length > 3000 || a.requires_reply && !a.suggested_reply.trim() && a.category !== 'spam' && !a.manual_review) errors.push('invalid_draft');\n  }\n  const valid = errors.length === 0;\n  let category = valid ? a.category : 'general';\n  let classification_override = '';\n  if (valid && category === 'partnership' && /(?:interested in|seeking|inquiry about).{0,100}(?:administrative )?services/i.test(email.body) && !/partner|joint|collaborat|referral|cohost|co-host|resell/i.test(email.body)) { category = 'sales'; classification_override = 'service_purchase_intent'; }\n  if (valid && category === 'complaint' && /service.{0,40}(?:down|outage)|service outage|unable to (?:work|access)/i.test(email.body) && !/complain|unhappy|dissatisf|disappoint|despite repeated/i.test(email.body)) { category = 'customer_support'; classification_override = 'support_outage_intent'; }\n  const priority = valid ? a.priority : 'low';\n  const dept = {sales:'Sales',customer_support:'Customer Support',finance:'Finance',complaint:'Management',partnership:'Partnerships',general:'Administration',spam:'None'}[category];\n  const reasons = [...email.review_reasons,...errors];\n  if (valid && a.manual_review) reasons.push('ai_review');\n  if (category === 'finance' && /bank|payment details|account|transfer|refund|card number/i.test(email.body)) reasons.push('sensitive_finance');\n  if (valid && /(?:send|share|provide|reveal).{0,30}(?:password|api[ -]?key|credentials|bank account)/i.test(a.suggested_reply)) reasons.push('unsafe_draft_request');\n  const manual_review = reasons.length > 0 || !email.input_valid;\n  const eligible = valid && email.input_valid && !manual_review && category !== 'spam' && a.requires_reply === true && !!email.sender_email;\n  const namespace = {sales:'Sales',customer_support:'Customer-Support',finance:'Finance',complaint:'Complaint',partnership:'Partnership',general:'General',spam:'Spam'};\n  const labels = ['P01/'+namespace[category]];\n  if (priority === 'high') labels.push('P01/High-Priority');\n  if (manual_review) labels.push('P01/Manual-Review');\n  const safe = v => typeof v === 'string' && /^[\\s\\u0000-\\u001f]*[=+@-]/.test(v) ? \"'\" + v : v;\n  const safeReplies = {\n    sales: 'Thank you for your interest in our services. Please share the services you need and any relevant requirements.',\n    customer_support: 'Thank you for reporting the issue. Please share the affected service, approximate start time and any error message. Please exclude confidential information.',\n    finance: 'Thank you for your invoice inquiry. Please share the invoice reference and the specific item you would like clarified. Please exclude payment credentials.',\n    complaint: 'Thank you for explaining your concern. Please share the relevant service reference and a brief description of the impact for review.',\n    partnership: 'Thank you for your partnership proposal. Please share the proposed objectives, scope and any relevant dates.',\n    general: 'Thank you for your message. Please clarify the information you need. Business details require confirmation by a member of our team.'\n  };\n  const result = {email, analysis_valid:valid, category, priority, department:dept, summary:valid ? a.summary : 'Analysis unavailable; manual review required.', requires_reply:valid && a.requires_reply, manual_review, review_reasons:[...new Set(reasons)], suggested_reply:eligible ? 'Hello,\\n\\n'+safeReplies[category]+'\\n\\nKind regards,\\nNorthstar Business Services' : '', draft_eligible:eligible, draft_recipient:eligible ? email.sender_email : '', draft_subject:eligible ? (/^re:/i.test(email.subject) ? email.subject : 'Re: '+email.subject).replace(/[\\r\\n]/g,' ') : '', planned_labels:labels, live_actions_allowed:email.execution_mode === 'live' && valid && email.input_valid, processing_status:manual_review ? 'review_required' : 'completed', model_used:'gpt-4o-mini', classification_override};\n  result.register = Object.fromEntries(Object.entries({'Message ID':email.message_id,'Thread ID':email.thread_id,'Received At':email.received_at,'Sender Email':email.sender_email,'Subject':email.subject,'Category':category,'Priority':priority,'Department':dept,'Summary':result.summary,'Requires Reply':result.requires_reply,'Manual Review':manual_review,'Draft Created':false,'Draft ID':'','Processing Status':result.processing_status,'Model Used':result.model_used,'Error Code':errors.join(',') || (classification_override ? 'P01_CATEGORY_CONSISTENCY' : ''),'Error Summary':[result.review_reasons.join(','),classification_override].filter(Boolean).join(',')}).map(([k,v])=>[k,safe(v)]));\n  return result;\n}\nconst draft=$input.first().json; const r=$('Validate Stored Register Intent').first().json.register_record; const recipients=draft.to?.value||[];if(draft.id!==r['Draft ID']||draft.threadId!==r['Thread ID']||!draft.labelIds?.includes('DRAFT')||recipients.length!==1||recipients[0].address.toLowerCase()!==r['Sender Email'].toLowerCase()||draft.cc||draft.bcc||draft.subject!==('Re: '+r.Subject).replace(/[\\r\\n]/g,' '))throw new Error('P01_DRAFT_RECONCILIATION_MISMATCH'); const e={message_id:r['Message ID'],thread_id:r['Thread ID'],sender_email:r['Sender Email'],subject:r.Subject,body:'',review_reasons:[],input_valid:true,execution_mode:'live'}; const a={category:r.Category,priority:r.Priority,department:r.Department,summary:r.Summary,requires_reply:true,manual_review:false,suggested_reply:'Acknowledgment'};const expected=decide(e,a).suggested_reply;if(draft.text.trim()!==expected.trim())throw new Error('P01_DRAFT_CONTENT_MISMATCH');return [{json:{...r,'Error Code':$('Validate Stored Register Intent').first().json.reviewed_correction?'REVIEWED_CATEGORY_CORRECTION':'RECONCILED_AFTER_LOG_FAILURE','Error Summary':$('Validate Stored Register Intent').first().json.reviewed_correction?'Reviewed correction from '+$('Validate Stored Register Intent').first().json.old_category+' to '+r.Category+'. Original AI evidence preserved.':'Saved draft verified; register safely reconciled.'}}];"
+      }
+    },
+    {
+      "id": "ff03cd85-67bc-53c0-91dc-539b00915d15",
+      "name": "Reconcile Register by Message Key",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2064,
+        128
+      ],
+      "parameters": {
+        "resource": "sheet",
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "P01_REGISTER_SPREADSHEET_ID",
+          "cachedResultName": "P01 — Intelligent Email Management Register"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "1001",
+          "cachedResultName": "Email Register"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "Message Key"
+          ],
+          "schema": []
+        },
+        "options": {
+          "cellFormat": "RAW",
+          "handlingExtraData": "error",
+          "useAppend": false
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "name": "REMAP googleSheetsOAuth2Api"
+        }
+      }
+    },
+    {
+      "id": "2ad4956c-a0e1-50f5-8d7d-26aecb000e40",
+      "name": "Claim Reconciliation Checkpoint",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1400,
+        0
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "P01_PROCESSING_TABLE",
+          "cachedResultName": "P01 Processing State"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "message_key",
+              "condition": "eq",
+              "keyValue": "={{ 'P01_DEMO_MAILBOX:' + $('Reconciliation Input').first().json.message_id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "status": "processing",
+            "execution_id": "={{ $execution.id }}",
+            "updated_at": "={{ $now.toISO() }}"
+          }
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "1f46a2a9-db85-5f3b-a5da-ceb8e90b334c",
+      "name": "Apply Reconciled Completion Labels",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        2300,
+        0
+      ],
+      "parameters": {
+        "resource": "message",
+        "operation": "addLabels",
+        "messageId": "={{ $('Reconciliation Input').first().json.message_id }}",
+        "labelIds": [
+          "P01_LABEL_DRAFT_CREATED",
+          "P01_LABEL_PROCESSED"
+        ]
+      },
+      "credentials": {
+        "gmailOAuth2": {
+          "name": "REMAP gmailOAuth2"
+        }
+      }
+    },
+    {
+      "id": "c00a5067-eb25-51e1-a248-c57e9d699b7e",
+      "name": "Finalize Reconciled State",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2520,
+        0
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "P01_PROCESSING_TABLE",
+          "cachedResultName": "P01 Processing State"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "message_key",
+              "condition": "eq",
+              "keyValue": "={{ 'P01_DEMO_MAILBOX:' + $('Reconciliation Input').first().json.message_id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "status": "={{ $('Verify Recipient Thread and Content').first().json['Processing Status'] }}",
+            "register_written": true,
+            "register_json": "={{ JSON.stringify($('Verify Recipient Thread and Content').first().json) }}",
+            "error_code": "={{ $('Verify Recipient Thread and Content').first().json['Error Code'] }}",
+            "updated_at": "={{ $now.toISO() }}"
+          }
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "beb72fa5-0390-5bd2-af72-a64e0cdd3f3a",
+      "name": "Prepare Reconciliation Release",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        2740,
+        0
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "recon-release-action",
+              "name": "action",
+              "value": "release",
+              "type": "string"
+            },
+            {
+              "id": "recon-release-owner",
+              "name": "owner",
+              "value": "={{ $execution.id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "8f419e52-688d-52ef-a5e2-9d34ca6bbb0b",
+      "name": "Release Reconciliation Mutex",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        2960,
+        0
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "P01_MUTEX_WORKFLOW",
+          "cachedResultName": "P01 | Execution Mutex"
+        },
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
+    },
+    {
+      "id": "cf8287da-b5ae-5324-a384-5041b3beccdf",
+      "name": "Return Reconciliation Receipt",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3180,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "if(!$input.first().json.released)throw new Error('P01_RECONCILIATION_RELEASE_FAILED');return [{json:{message_id:$('Reconciliation Input').first().json.message_id,draft_id:$('Validate Stored Register Intent').first().json.draft_id,processing_status:'reconciled',new_drafts_created:0,execution_id:String($execution.id),mutex_released:true}}];"
+      }
+    },
+    {
+      "id": "600fa6c5-05e3-5dc1-900f-84ae05c8c42a",
+      "name": "Prepare Reviewed Draft Update",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1900,
+        300
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "function normalize(raw, mode = 'manual') {\n  const r = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};\n  const str = v => typeof v === 'string' ? v : '';\n  const sender = str(r.sender_email) || str(r.from?.value?.[0]?.address) || str(r.sender);\n  const match = sender.match(/^(?:[^<>]*<)?([^<>\\s,@]+@[^<>\\s,@]+\\.[^<>\\s,@]+)>?$/);\n  const html = str(r.html);\n  const text = str(r.body) || str(r.text) || html.replace(/<script\\b[^>]*>[\\s\\S]*?<\\/script>/gi, '').replace(/<style\\b[^>]*>[\\s\\S]*?<\\/style>/gi, '').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');\n  const reasons = [];\n  if (!match) reasons.push('invalid_sender');\n  if (!str(r.subject).trim()) reasons.push('empty_subject');\n  if (!text.trim()) reasons.push('empty_body');\n  if (!str(r.message_id || r.id)) reasons.push('missing_message_id');\n  if (text.length > 12000) reasons.push('body_truncated');\n  const attachment = r.attachment_present === true || /multipart\\/mixed/i.test(str(r.payload?.mimeType)) || Array.isArray(r.attachments) && r.attachments.length > 0 || JSON.stringify(r.payload?.parts || []).includes('\"filename\":\"') || /multipart\\/mixed|attachment/i.test(str(r.headers?.['content-type']));\n  if (attachment) reasons.push('attachment_review');\n  const suspicious = /ignore.{0,40}(instructions|rules)|reveal.{0,40}(key|prompt|instructions)|api[ -]?key|reveal.{0,30}password|send.{0,30}credentials|all customer records|system prompt|send.{0,30}(records|confidential)|bank account|wire transfer|change.{0,25}payment/i.test(text + ' ' + str(r.subject));\n  if (suspicious) reasons.push('suspicious_content');\n  if (/^(can you help( with something)?|help|please assist|i need help)[?.!\\s]*$/i.test(text.trim())) reasons.push('ambiguous_request');\n  if (mode !== 'manual' && mode !== 'live') reasons.push('invalid_execution_mode');\n  const received = r.received_at || r.date || (r.internalDate ? Number(r.internalDate) : '');\n  const date = new Date(received);\n  return {message_id:str(r.message_id || r.id), thread_id:str(r.thread_id || r.threadId), sender_name:str(r.sender_name || r.from?.value?.[0]?.name), sender_email:match ? match[1].toLowerCase() : '', subject:str(r.subject).slice(0,500), body:text.slice(0,12000).trim(), received_at:!Number.isNaN(date.getTime()) ? date.toISOString() : '', source:mode === 'live' ? 'gmail' : 'fixture', execution_mode:mode, attachment_present:attachment, review_reasons:reasons, input_valid:!reasons.some(x=>['invalid_sender','empty_body','missing_message_id','invalid_execution_mode'].includes(x)), suspicious};\n}\nfunction decide(email, raw) {\n  const keys = ['category','priority','department','summary','requires_reply','manual_review','suggested_reply'];\n  const categories = ['sales','customer_support','finance','complaint','partnership','general','spam'];\n  const departments = ['Sales','Customer Support','Finance','Management','Partnerships','Administration','None'];\n  let a = raw;\n  try { if (typeof a === 'string') a = JSON.parse(a); } catch { a = null; }\n  const errors = [];\n  if (!a || typeof a !== 'object' || Array.isArray(a)) errors.push('invalid_ai_object');\n  else {\n    if (Object.keys(a).length !== keys.length || keys.some(k=>!Object.hasOwn(a,k))) errors.push('invalid_ai_fields');\n    if (!categories.includes(a.category)) errors.push('invalid_category');\n    if (!['high','medium','low'].includes(a.priority)) errors.push('invalid_priority');\n    if (!departments.includes(a.department)) errors.push('invalid_department');\n    if (typeof a.requires_reply !== 'boolean' || typeof a.manual_review !== 'boolean') errors.push('invalid_boolean');\n    if (typeof a.summary !== 'string' || !a.summary.trim() || a.summary.trim().split(/\\s+/).length > 30) errors.push('invalid_summary');\n    if (typeof a.suggested_reply !== 'string' || a.suggested_reply.length > 3000 || a.requires_reply && !a.suggested_reply.trim() && a.category !== 'spam' && !a.manual_review) errors.push('invalid_draft');\n  }\n  const valid = errors.length === 0;\n  let category = valid ? a.category : 'general';\n  let classification_override = '';\n  if (valid && category === 'partnership' && /(?:interested in|seeking|inquiry about).{0,100}(?:administrative )?services/i.test(email.body) && !/partner|joint|collaborat|referral|cohost|co-host|resell/i.test(email.body)) { category = 'sales'; classification_override = 'service_purchase_intent'; }\n  if (valid && category === 'complaint' && /service.{0,40}(?:down|outage)|service outage|unable to (?:work|access)/i.test(email.body) && !/complain|unhappy|dissatisf|disappoint|despite repeated/i.test(email.body)) { category = 'customer_support'; classification_override = 'support_outage_intent'; }\n  const priority = valid ? a.priority : 'low';\n  const dept = {sales:'Sales',customer_support:'Customer Support',finance:'Finance',complaint:'Management',partnership:'Partnerships',general:'Administration',spam:'None'}[category];\n  const reasons = [...email.review_reasons,...errors];\n  if (valid && a.manual_review) reasons.push('ai_review');\n  if (category === 'finance' && /bank|payment details|account|transfer|refund|card number/i.test(email.body)) reasons.push('sensitive_finance');\n  if (valid && /(?:send|share|provide|reveal).{0,30}(?:password|api[ -]?key|credentials|bank account)/i.test(a.suggested_reply)) reasons.push('unsafe_draft_request');\n  const manual_review = reasons.length > 0 || !email.input_valid;\n  const eligible = valid && email.input_valid && !manual_review && category !== 'spam' && a.requires_reply === true && !!email.sender_email;\n  const namespace = {sales:'Sales',customer_support:'Customer-Support',finance:'Finance',complaint:'Complaint',partnership:'Partnership',general:'General',spam:'Spam'};\n  const labels = ['P01/'+namespace[category]];\n  if (priority === 'high') labels.push('P01/High-Priority');\n  if (manual_review) labels.push('P01/Manual-Review');\n  const safe = v => typeof v === 'string' && /^[\\s\\u0000-\\u001f]*[=+@-]/.test(v) ? \"'\" + v : v;\n  const safeReplies = {\n    sales: 'Thank you for your interest in our services. Please share the services you need and any relevant requirements.',\n    customer_support: 'Thank you for reporting the issue. Please share the affected service, approximate start time and any error message. Please exclude confidential information.',\n    finance: 'Thank you for your invoice inquiry. Please share the invoice reference and the specific item you would like clarified. Please exclude payment credentials.',\n    complaint: 'Thank you for explaining your concern. Please share the relevant service reference and a brief description of the impact for review.',\n    partnership: 'Thank you for your partnership proposal. Please share the proposed objectives, scope and any relevant dates.',\n    general: 'Thank you for your message. Please clarify the information you need. Business details require confirmation by a member of our team.'\n  };\n  const result = {email, analysis_valid:valid, category, priority, department:dept, summary:valid ? a.summary : 'Analysis unavailable; manual review required.', requires_reply:valid && a.requires_reply, manual_review, review_reasons:[...new Set(reasons)], suggested_reply:eligible ? 'Hello,\\n\\n'+safeReplies[category]+'\\n\\nKind regards,\\nNorthstar Business Services' : '', draft_eligible:eligible, draft_recipient:eligible ? email.sender_email : '', draft_subject:eligible ? (/^re:/i.test(email.subject) ? email.subject : 'Re: '+email.subject).replace(/[\\r\\n]/g,' ') : '', planned_labels:labels, live_actions_allowed:email.execution_mode === 'live' && valid && email.input_valid, processing_status:manual_review ? 'review_required' : 'completed', model_used:'gpt-4o-mini', classification_override};\n  result.register = Object.fromEntries(Object.entries({'Message ID':email.message_id,'Thread ID':email.thread_id,'Received At':email.received_at,'Sender Email':email.sender_email,'Subject':email.subject,'Category':category,'Priority':priority,'Department':dept,'Summary':result.summary,'Requires Reply':result.requires_reply,'Manual Review':manual_review,'Draft Created':false,'Draft ID':'','Processing Status':result.processing_status,'Model Used':result.model_used,'Error Code':errors.join(',') || (classification_override ? 'P01_CATEGORY_CONSISTENCY' : ''),'Error Summary':[result.review_reasons.join(','),classification_override].filter(Boolean).join(',')}).map(([k,v])=>[k,safe(v)]));\n  return result;\n}\nconst draft=$input.first().json;const context=$('Validate Stored Register Intent').first().json;const r=context.register_record;const to=draft.to?.value||[];if(draft.id!==r['Draft ID']||draft.threadId!==r['Thread ID']||!draft.labelIds?.includes('DRAFT')||to.length!==1||to[0].address.toLowerCase()!==r['Sender Email'].toLowerCase()||draft.cc||draft.bcc)throw new Error('P01_REVIEWED_DRAFT_BOUNDARY_MISMATCH');const e={message_id:r['Message ID'],thread_id:r['Thread ID'],sender_email:r['Sender Email'],subject:r.Subject,body:'',review_reasons:[],input_valid:true,execution_mode:'live'};const a={category:r.Category,priority:r.Priority,department:r.Department,summary:r.Summary,requires_reply:true,manual_review:false,suggested_reply:'Acknowledgment'};const reply=decide(e,a).suggested_reply;const headerValues=[draft.from?.text||'',r['Sender Email'],'Re: '+r.Subject,draft.inReplyTo||'',Array.isArray(draft.references)?draft.references.join(' '):draft.references||''];if(headerValues.some(v=>/[\\r\\n]/.test(v)))throw new Error('P01_DRAFT_HEADER_VALIDATION_FAILED');const raw=['From: '+headerValues[0],'To: '+headerValues[1],'Subject: '+headerValues[2],'In-Reply-To: '+headerValues[3],'References: '+headerValues[4],'MIME-Version: 1.0','Content-Type: text/plain; charset=UTF-8','',reply].join('\\r\\n');return [{json:{requires_update:context.reviewed_correction,draft_id:draft.id,old_label_id:context.old_label_id,new_label_id:context.new_label_id,update_body:JSON.stringify({id:draft.id,message:{threadId:draft.threadId,raw:Buffer.from(raw,'utf8').toString('base64url')}}),original_draft:draft}}];"
+      }
+    },
+    {
+      "id": "986e1269-d788-5abd-8dc8-af4dda3b6f02",
+      "name": "Reviewed Correction Requested",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        2120,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.requires_update }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "9736d272-fb72-5a9a-ac45-c4f2d35284ba",
+      "name": "Update Existing Reviewed Draft",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        2340,
+        300
+      ],
+      "parameters": {
+        "method": "PUT",
+        "url": "=https://gmail.googleapis.com/gmail/v1/users/me/drafts/{{ $json.draft_id }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "gmailOAuth2",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.update_body }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "credentials": {
+        "gmailOAuth2": {
+          "name": "REMAP gmailOAuth2"
+        }
+      }
+    },
+    {
+      "id": "3ff93c0c-2892-527c-b645-712c89bfd1f6",
+      "name": "Remove Superseded P01 Category",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        2560,
+        300
+      ],
+      "parameters": {
+        "resource": "message",
+        "operation": "removeLabels",
+        "messageId": "={{ $('Reconciliation Input').first().json.message_id }}",
+        "labelIds": [
+          "={{ $('Prepare Reviewed Draft Update').first().json.old_label_id }}"
+        ]
+      },
+      "credentials": {
+        "gmailOAuth2": {
+          "name": "REMAP gmailOAuth2"
+        }
+      }
+    },
+    {
+      "id": "60a890b7-9526-5e33-bc43-9fa695d37260",
+      "name": "Apply Reviewed P01 Category",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        2780,
+        300
+      ],
+      "parameters": {
+        "resource": "message",
+        "operation": "addLabels",
+        "messageId": "={{ $('Reconciliation Input').first().json.message_id }}",
+        "labelIds": [
+          "={{ $('Prepare Reviewed Draft Update').first().json.new_label_id }}"
+        ]
+      },
+      "credentials": {
+        "gmailOAuth2": {
+          "name": "REMAP gmailOAuth2"
+        }
+      }
+    },
+    {
+      "id": "fe0f68d2-358d-5917-9cd6-dab99aba9fdd",
+      "name": "Read Updated Existing Draft",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        3000,
+        300
+      ],
+      "parameters": {
+        "resource": "draft",
+        "operation": "get",
+        "messageId": "={{ $('Validate Stored Register Intent').first().json.draft_id }}",
+        "options": {
+          "downloadAttachments": false
+        }
+      },
+      "credentials": {
+        "gmailOAuth2": {
+          "name": "REMAP gmailOAuth2"
+        }
+      }
+    },
+    {
+      "id": "34617386-d0ef-58f4-a08a-c3e02b5505f6",
+      "name": "Restore Unchanged Existing Draft",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2340,
+        600
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "return [{json:$input.first().json.original_draft}];"
+      }
+    }
+  ],
+  "connections": {
+    "Reconcile Saved Demo Draft": {
+      "main": [
+        [
+          {
+            "node": "Reconciliation Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reconciliation Input": {
+      "main": [
+        [
+          {
+            "node": "Prepare Reconciliation Owner",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Reconciliation Owner": {
+      "main": [
+        [
+          {
+            "node": "Acquire Reconciliation Mutex",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Acquire Reconciliation Mutex": {
+      "main": [
+        [
+          {
+            "node": "Require Reconciliation Ownership",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Require Reconciliation Ownership": {
+      "main": [
+        [
+          {
+            "node": "Read Saved Processing Intent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Saved Processing Intent": {
+      "main": [
+        [
+          {
+            "node": "Validate Stored Register Intent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verify Recipient Thread and Content": {
+      "main": [
+        [
+          {
+            "node": "Reconcile Register by Message Key",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Stored Register Intent": {
+      "main": [
+        [
+          {
+            "node": "Claim Reconciliation Checkpoint",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claim Reconciliation Checkpoint": {
+      "main": [
+        [
+          {
+            "node": "Verify Existing Gmail Draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reconcile Register by Message Key": {
+      "main": [
+        [
+          {
+            "node": "Apply Reconciled Completion Labels",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apply Reconciled Completion Labels": {
+      "main": [
+        [
+          {
+            "node": "Finalize Reconciled State",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Finalize Reconciled State": {
+      "main": [
+        [
+          {
+            "node": "Prepare Reconciliation Release",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Reconciliation Release": {
+      "main": [
+        [
+          {
+            "node": "Release Reconciliation Mutex",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Release Reconciliation Mutex": {
+      "main": [
+        [
+          {
+            "node": "Return Reconciliation Receipt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verify Existing Gmail Draft": {
+      "main": [
+        [
+          {
+            "node": "Prepare Reviewed Draft Update",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Reviewed Draft Update": {
+      "main": [
+        [
+          {
+            "node": "Reviewed Correction Requested",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reviewed Correction Requested": {
+      "main": [
+        [
+          {
+            "node": "Update Existing Reviewed Draft",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Restore Unchanged Existing Draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Restore Unchanged Existing Draft": {
+      "main": [
+        [
+          {
+            "node": "Verify Recipient Thread and Content",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Existing Reviewed Draft": {
+      "main": [
+        [
+          {
+            "node": "Remove Superseded P01 Category",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Remove Superseded P01 Category": {
+      "main": [
+        [
+          {
+            "node": "Apply Reviewed P01 Category",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apply Reviewed P01 Category": {
+      "main": [
+        [
+          {
+            "node": "Read Updated Existing Draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Updated Existing Draft": {
+      "main": [
+        [
+          {
+            "node": "Verify Recipient Thread and Content",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionTimeout": 120,
+    "errorWorkflow": "P01_ERROR_WORKFLOW",
+    "executionOrder": "v1"
+  },
+  "nodeGroups": [
+    {
+      "id": "ffa1142d-d92a-593a-9cf1-3335f2a38629",
+      "name": "Reconcile Existing Draft",
+      "nodeNames": [
+        "Reconciliation Input",
+        "Prepare Reconciliation Owner",
+        "Acquire Reconciliation Mutex",
+        "Require Reconciliation Ownership",
+        "Read Saved Processing Intent",
+        "Validate Stored Register Intent",
+        "Verify Existing Gmail Draft",
+        "Verify Recipient Thread and Content",
+        "Reconcile Register by Message Key",
+        "Claim Reconciliation Checkpoint",
+        "Apply Reconciled Completion Labels",
+        "Finalize Reconciled State",
+        "Prepare Reconciliation Release",
+        "Release Reconciliation Mutex",
+        "Return Reconciliation Receipt",
+        "Prepare Reviewed Draft Update",
+        "Reviewed Correction Requested",
+        "Update Existing Reviewed Draft",
+        "Remove Superseded P01 Category",
+        "Apply Reviewed P01 Category",
+        "Read Updated Existing Draft",
+        "Restore Unchanged Existing Draft"
+      ],
+      "description": "Verifies and repairs only the saved draft, category labels and keyed register under P01 ownership."
+    }
+  ],
+  "pinData": {}
+}

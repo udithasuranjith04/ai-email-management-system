@@ -1,0 +1,350 @@
+{
+  "id": "P01_SETUP_WORKFLOW",
+  "name": "P01 | Demo Resource Setup",
+  "active": false,
+  "nodes": [
+    {
+      "id": "3c32f157-e295-5708-9722-a0149741ad2e",
+      "name": "Prepare Demo Resources",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "10dcecea-d970-5032-b433-0682af70b33e",
+      "name": "Find Existing Namespace Labels",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        224,
+        0
+      ],
+      "parameters": {
+        "resource": "label",
+        "operation": "getAll",
+        "returnAll": true
+      },
+      "disabled": false,
+      "credentials": {
+        "gmailOAuth2": {
+          "name": "REMAP gmailOAuth2"
+        }
+      }
+    },
+    {
+      "id": "cd1e1b37-7538-5f93-a574-05f8cfc55adb",
+      "name": "Only Missing Portfolio Labels",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        448,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const existing=new Set($input.all().map(i=>i.json.name)); return [\"P01/Sales\",\"P01/Customer-Support\",\"P01/Finance\",\"P01/Complaint\",\"P01/Partnership\",\"P01/General\",\"P01/Spam\",\"P01/High-Priority\",\"P01/Manual-Review\",\"P01/Draft-Created\",\"P01/Processed\",\"P01/Processing-Error\"].filter(name=>!existing.has(name)).map(name=>({json:{name}}));"
+      }
+    },
+    {
+      "id": "834dbd33-a610-5292-9812-83567d7fa857",
+      "name": "Create Missing Portfolio Labels",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        672,
+        0
+      ],
+      "parameters": {
+        "resource": "label",
+        "operation": "create",
+        "name": "={{ $json.name }}",
+        "options": {
+          "labelListVisibility": "labelShow",
+          "messageListVisibility": "show"
+        }
+      },
+      "disabled": false,
+      "credentials": {
+        "gmailOAuth2": {
+          "name": "REMAP gmailOAuth2"
+        }
+      }
+    },
+    {
+      "id": "b4f93318-6db8-57ab-ad81-7bdc79f06d4c",
+      "name": "Verify Demo Gmail Identity",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        224,
+        300
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "https://gmail.googleapis.com/gmail/v1/users/me/profile",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "gmailOAuth2",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "fields",
+              "value": "emailAddress"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "credentials": {
+        "gmailOAuth2": {
+          "name": "REMAP gmailOAuth2"
+        }
+      }
+    },
+    {
+      "id": "815b910e-18f9-5256-80e7-1da6ebffedf5",
+      "name": "Verify Demo Sheets Identity",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        448,
+        300
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "https://www.googleapis.com/drive/v3/about",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleSheetsOAuth2Api",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "fields",
+              "value": "user(emailAddress,permissionId)"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "name": "REMAP googleSheetsOAuth2Api"
+        }
+      }
+    },
+    {
+      "id": "b1df7781-21e6-5362-a6cf-8904a2b0cac0",
+      "name": "Create Demonstration Register Once",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1120,
+        0
+      ],
+      "parameters": {
+        "resource": "spreadsheet",
+        "operation": "create",
+        "title": "P01 — Intelligent Email Management Register",
+        "sheetsUi": {
+          "sheetValues": [
+            {
+              "title": "Email Register"
+            },
+            {
+              "title": "Summary"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "executeOnce": true,
+      "disabled": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "name": "REMAP googleSheetsOAuth2Api"
+        }
+      }
+    },
+    {
+      "id": "5b34a0ea-8ca3-5419-857d-4aa39124a793",
+      "name": "Initialize Register Headers and Metrics",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        700,
+        300
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://sheets.googleapis.com/v4/spreadsheets/P01_REGISTER_SPREADSHEET_ID/values:batchUpdate",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleSheetsOAuth2Api",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\"valueInputOption\":\"USER_ENTERED\",\"data\":[{\"range\":\"'Email Register'!A1:U1\",\"values\":[[\"Message ID\",\"Thread ID\",\"Received At\",\"Processed At\",\"Sender Email\",\"Subject\",\"Category\",\"Priority\",\"Department\",\"Summary\",\"Requires Reply\",\"Manual Review\",\"Draft Created\",\"Draft ID\",\"Processing Status\",\"Execution ID\",\"Processing Duration\",\"Model Used\",\"Error Code\",\"Error Summary\",\"Message Key\"]]},{\"range\":\"Summary!B2\",\"values\":[[\"P01 Email Management Summary\"],[\"Summary\"]]},{\"range\":\"Summary!B5:C19\",\"values\":[[\"Metric\",\"Count\"],[\"Total processed\",\"=COUNTIFS('Email Register'!U2:U10001,\\\"P01_DEMO_MAILBOX:*\\\")\"],[\"Drafts created\",\"=COUNTIFS('Email Register'!U2:U10001,\\\"P01_DEMO_MAILBOX:*\\\",'Email Register'!M2:M10001,TRUE)\"],[\"Manual review\",\"=COUNTIFS('Email Register'!U2:U10001,\\\"P01_DEMO_MAILBOX:*\\\",'Email Register'!L2:L10001,TRUE)\"],[\"Failed records\",\"=COUNTIFS('Email Register'!U2:U10001,\\\"P01_DEMO_MAILBOX:*\\\",'Email Register'!O2:O10001,\\\"failed\\\")\"],[\"Category: sales\",\"=COUNTIFS('Email Register'!U2:U10001,\\\"P01_DEMO_MAILBOX:*\\\",'Email Register'!G2:G10001,\\\"sales\\\")\"],[\"Category: customer_support\",\"=COUNTIFS('Email Register'!U2:U10001,\\\"P01_DEMO_MAILBOX:*\\\",'Email Register'!G2:G10001,\\\"customer_support\\\")\"],[\"Category: finance\",\"=COUNTIFS('Email Register'!U2:U10001,\\\"P01_DEMO_MAILBOX:*\\\",'Email Register'!G2:G10001,\\\"finance\\\")\"],[\"Category: complaint\",\"=COUNTIFS('Email Register'!U2:U10001,\\\"P01_DEMO_MAILBOX:*\\\",'Email Register'!G2:G10001,\\\"complaint\\\")\"],[\"Category: partnership\",\"=COUNTIFS('Email Register'!U2:U10001,\\\"P01_DEMO_MAILBOX:*\\\",'Email Register'!G2:G10001,\\\"partnership\\\")\"],[\"Category: general\",\"=COUNTIFS('Email Register'!U2:U10001,\\\"P01_DEMO_MAILBOX:*\\\",'Email Register'!G2:G10001,\\\"general\\\")\"],[\"Category: spam\",\"=COUNTIFS('Email Register'!U2:U10001,\\\"P01_DEMO_MAILBOX:*\\\",'Email Register'!G2:G10001,\\\"spam\\\")\"],[\"Priority: high\",\"=COUNTIFS('Email Register'!U2:U10001,\\\"P01_DEMO_MAILBOX:*\\\",'Email Register'!H2:H10001,\\\"high\\\")\"],[\"Priority: medium\",\"=COUNTIFS('Email Register'!U2:U10001,\\\"P01_DEMO_MAILBOX:*\\\",'Email Register'!H2:H10001,\\\"medium\\\")\"],[\"Priority: low\",\"=COUNTIFS('Email Register'!U2:U10001,\\\"P01_DEMO_MAILBOX:*\\\",'Email Register'!H2:H10001,\\\"low\\\")\"]]}]}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "name": "REMAP googleSheetsOAuth2Api"
+        }
+      }
+    },
+    {
+      "id": "bbc59366-afef-5c8d-ab6d-96318d07b9cb",
+      "name": "Format Demonstration Register",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        924,
+        300
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://sheets.googleapis.com/v4/spreadsheets/P01_REGISTER_SPREADSHEET_ID:batchUpdate",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleSheetsOAuth2Api",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\"requests\":[{\"updateSpreadsheetProperties\":{\"properties\":{\"timeZone\":\"Asia/Colombo\",\"defaultFormat\":{\"textFormat\":{\"fontFamily\":\"Helvetica Neue\",\"fontSize\":10},\"verticalAlignment\":\"MIDDLE\"}},\"fields\":\"timeZone,defaultFormat.textFormat,defaultFormat.verticalAlignment\"}},{\"updateSheetProperties\":{\"properties\":{\"sheetId\":1001,\"gridProperties\":{\"rowCount\":10001,\"columnCount\":21,\"frozenRowCount\":1,\"frozenColumnCount\":2,\"hideGridlines\":true}},\"fields\":\"gridProperties\"}},{\"updateSheetProperties\":{\"properties\":{\"sheetId\":1002,\"gridProperties\":{\"hideGridlines\":true}},\"fields\":\"gridProperties.hideGridlines\"}},{\"repeatCell\":{\"range\":{\"sheetId\":1001,\"startRowIndex\":0,\"endRowIndex\":1,\"startColumnIndex\":0,\"endColumnIndex\":21},\"cell\":{\"userEnteredFormat\":{\"backgroundColor\":{\"red\":0.949,\"green\":0.949,\"blue\":0.949},\"textFormat\":{\"bold\":true,\"fontSize\":10},\"horizontalAlignment\":\"CENTER\",\"wrapStrategy\":\"WRAP\"}},\"fields\":\"userEnteredFormat\"}},{\"updateDimensionProperties\":{\"range\":{\"sheetId\":1001,\"dimension\":\"COLUMNS\",\"startIndex\":0,\"endIndex\":21},\"properties\":{\"pixelSize\":160},\"fields\":\"pixelSize\"}},{\"updateDimensionProperties\":{\"range\":{\"sheetId\":1001,\"dimension\":\"COLUMNS\",\"startIndex\":5,\"endIndex\":6},\"properties\":{\"pixelSize\":320},\"fields\":\"pixelSize\"}},{\"updateDimensionProperties\":{\"range\":{\"sheetId\":1001,\"dimension\":\"COLUMNS\",\"startIndex\":9,\"endIndex\":10},\"properties\":{\"pixelSize\":420},\"fields\":\"pixelSize\"}},{\"updateDimensionProperties\":{\"range\":{\"sheetId\":1002,\"dimension\":\"COLUMNS\",\"startIndex\":1,\"endIndex\":2},\"properties\":{\"pixelSize\":260},\"fields\":\"pixelSize\"}},{\"updateDimensionProperties\":{\"range\":{\"sheetId\":1002,\"dimension\":\"COLUMNS\",\"startIndex\":2,\"endIndex\":3},\"properties\":{\"pixelSize\":120},\"fields\":\"pixelSize\"}},{\"repeatCell\":{\"range\":{\"sheetId\":1002,\"startRowIndex\":1,\"endRowIndex\":2,\"startColumnIndex\":1,\"endColumnIndex\":4},\"cell\":{\"userEnteredFormat\":{\"textFormat\":{\"fontSize\":14,\"bold\":true},\"borders\":{\"bottom\":{\"style\":\"SOLID\",\"color\":{\"red\":0.8,\"green\":0.85,\"blue\":0.88}}}}},\"fields\":\"userEnteredFormat\"}},{\"repeatCell\":{\"range\":{\"sheetId\":1002,\"startRowIndex\":4,\"endRowIndex\":5,\"startColumnIndex\":1,\"endColumnIndex\":3},\"cell\":{\"userEnteredFormat\":{\"backgroundColor\":{\"red\":0.949,\"green\":0.949,\"blue\":0.949},\"textFormat\":{\"bold\":true},\"horizontalAlignment\":\"CENTER\"}},\"fields\":\"userEnteredFormat\"}},{\"addConditionalFormatRule\":{\"index\":0,\"rule\":{\"ranges\":[{\"sheetId\":1001,\"startRowIndex\":1,\"endRowIndex\":10001,\"startColumnIndex\":0,\"endColumnIndex\":21}],\"booleanRule\":{\"condition\":{\"type\":\"CUSTOM_FORMULA\",\"values\":[{\"userEnteredValue\":\"=$H2=\\\"high\\\"\"}]},\"format\":{\"backgroundColor\":{\"red\":1,\"green\":0.94,\"blue\":0.8}}}}}},{\"addConditionalFormatRule\":{\"index\":0,\"rule\":{\"ranges\":[{\"sheetId\":1001,\"startRowIndex\":1,\"endRowIndex\":10001,\"startColumnIndex\":0,\"endColumnIndex\":21}],\"booleanRule\":{\"condition\":{\"type\":\"CUSTOM_FORMULA\",\"values\":[{\"userEnteredValue\":\"=$L2=TRUE\"}]},\"format\":{\"backgroundColor\":{\"red\":1,\"green\":0.88,\"blue\":0.88}}}}}}]}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "disabled": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "name": "REMAP googleSheetsOAuth2Api"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Find Existing Namespace Labels": {
+      "main": [
+        [
+          {
+            "node": "Only Missing Portfolio Labels",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Only Missing Portfolio Labels": {
+      "main": [
+        [
+          {
+            "node": "Create Missing Portfolio Labels",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verify Demo Gmail Identity": {
+      "main": [
+        [
+          {
+            "node": "Verify Demo Sheets Identity",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Demo Resources": {
+      "main": [
+        [
+          {
+            "node": "Verify Demo Gmail Identity",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Missing Portfolio Labels": {
+      "main": [
+        [
+          {
+            "node": "Create Demonstration Register Once",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verify Demo Sheets Identity": {
+      "main": [
+        [
+          {
+            "node": "Format Demonstration Register",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Demonstration Register": {
+      "main": [
+        [
+          {
+            "node": "Initialize Register Headers and Metrics",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Initialize Register Headers and Metrics": {
+      "main": [
+        [
+          {
+            "node": "Find Existing Namespace Labels",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "nodeGroups": [
+    {
+      "id": "adfa2f9d-d6a6-586c-9e8b-61400b9e5d5b",
+      "name": "Verify Demo Account",
+      "nodeNames": [
+        "Verify Demo Gmail Identity",
+        "Verify Demo Sheets Identity"
+      ],
+      "description": "Checks both authorized Google identities before preparing portfolio resources."
+    },
+    {
+      "id": "3c32f157-e295-5708-9722-a0149741ad2e",
+      "name": "Prepare Demo Resources",
+      "nodeNames": [
+        "Format Demonstration Register",
+        "Initialize Register Headers and Metrics",
+        "Find Existing Namespace Labels",
+        "Only Missing Portfolio Labels",
+        "Create Missing Portfolio Labels",
+        "Create Demonstration Register Once"
+      ],
+      "description": "Maintains portfolio labels and initializes the dedicated register headers, formulas and presentation."
+    }
+  ],
+  "pinData": {}
+}

@@ -1,0 +1,150 @@
+{
+  "id": "P01_RUNNER_WORKFLOW",
+  "name": "P01 | Controlled Demo Runner",
+  "active": false,
+  "nodes": [
+    {
+      "id": "62a9b85b-7295-5aff-b2b7-674febc45f54",
+      "name": "Run Controlled Demo",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "0ca53de4-c944-5c3c-8634-66c1010d78dc",
+      "name": "Controlled Demo Options",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        0
+      ],
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\"q_suffix\":\"subject:EXTENDED2\",\"test_fault\":\"\"}",
+        "options": {}
+      }
+    },
+    {
+      "id": "5054d02f-bc2b-592c-8f03-eb4bc1852c1a",
+      "name": "Fetch P01 Demo Queue",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        448,
+        0
+      ],
+      "parameters": {
+        "resource": "message",
+        "operation": "getAll",
+        "returnAll": false,
+        "limit": 20,
+        "simple": true,
+        "filters": {
+          "q": "=subject:P01-DEMO -in:sent -in:drafts -from:me {{ $json.q_suffix }}",
+          "readStatus": "both",
+          "includeSpamTrash": false
+        }
+      },
+      "credentials": {
+        "gmailOAuth2": {
+          "name": "REMAP gmailOAuth2"
+        }
+      }
+    },
+    {
+      "id": "074b1f55-938b-57f8-8551-1943cb965012",
+      "name": "Select Validated Demo IDs",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        672,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "return $input.all().map((i,index)=>{if(!/^[0-9a-f]+$/i.test(i.json.id||''))throw new Error('P01_INVALID_GMAIL_ID');return {json:{id:i.json.id,test_fault:$('Controlled Demo Options').first().json.test_fault||''},pairedItem:{item:index}};});"
+      }
+    },
+    {
+      "id": "7cdc2a94-9163-5236-bcbb-9bd34c87b40d",
+      "name": "Process Each Demo Message",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        896,
+        0
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "P01_MAIN_WORKFLOW",
+          "cachedResultName": "P01 | Intelligent Email Management"
+        },
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Run Controlled Demo": {
+      "main": [
+        [
+          {
+            "node": "Controlled Demo Options",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Controlled Demo Options": {
+      "main": [
+        [
+          {
+            "node": "Fetch P01 Demo Queue",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch P01 Demo Queue": {
+      "main": [
+        [
+          {
+            "node": "Select Validated Demo IDs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Select Validated Demo IDs": {
+      "main": [
+        [
+          {
+            "node": "Process Each Demo Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionTimeout": 600,
+    "saveManualExecutions": true,
+    "executionOrder": "v1"
+  },
+  "nodeGroups": [],
+  "pinData": {}
+}

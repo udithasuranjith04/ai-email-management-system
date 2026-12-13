@@ -1,0 +1,101 @@
+{
+  "date": "2026-12-13",
+  "scope": "clean public package; no new provider calls or deployed workflow changes",
+  "deterministic_tests": {
+    "total": 51,
+    "passed": 51,
+    "failed": 0
+  },
+  "cached_replay": {
+    "cases": 35,
+    "category_correct": 34,
+    "priority_correct": 35,
+    "new_model_calls": 0
+  },
+  "graphs": [
+    {
+      "file": "atomic-tests-workflow.sdk.js",
+      "valid": true,
+      "nodeCount": 3
+    },
+    {
+      "file": "main-workflow.sdk.js",
+      "valid": true,
+      "nodeCount": 43
+    },
+    {
+      "file": "fixture-loader-workflow.sdk.js",
+      "valid": true,
+      "nodeCount": 4
+    },
+    {
+      "file": "register-safety-workflow.sdk.js",
+      "valid": true,
+      "nodeCount": 6
+    },
+    {
+      "file": "setup-workflow.sdk.js",
+      "valid": true,
+      "nodeCount": 9
+    },
+    {
+      "file": "reliability-workflow.sdk.js",
+      "valid": true,
+      "nodeCount": 4
+    },
+    {
+      "file": "controlled-runner-workflow.sdk.js",
+      "valid": true,
+      "nodeCount": 5
+    },
+    {
+      "file": "evidence-inspector-workflow.sdk.js",
+      "valid": true,
+      "nodeCount": 8
+    },
+    {
+      "file": "error-workflow.sdk.js",
+      "valid": true,
+      "nodeCount": 6
+    },
+    {
+      "file": "mutex-workflow.sdk.js",
+      "valid": true,
+      "nodeCount": 6
+    },
+    {
+      "file": "reconciliation-workflow.sdk.js",
+      "valid": true,
+      "nodeCount": 23
+    }
+  ],
+  "export_audit": {
+    "workflow_files": 11,
+    "code_bodies_compiled": 27,
+    "sending": 0,
+    "forwarding": 0,
+    "deletion": 0,
+    "archive_or_mark_read": 0
+  },
+  "sanitization": {
+    "original_instance_references": 0,
+    "credential_values_or_ids": 0,
+    "pinned_data": 0,
+    "webhook_ids": 0,
+    "private_host_paths": 0,
+    "raw_execution_traces_included": false
+  },
+  "reconciliation_boundary_diagnostic": {
+    "ordinary_case_supported": true,
+    "unsupported_fail_closed_cases": 2,
+    "not_counted_as_live_successes": true
+  },
+  "fresh_instance_import_roundtrip": "NOT TESTED",
+  "recurring_trigger_test": "NOT TESTED; remains disabled",
+  "MIT": {
+    "copyright_holder": "Uditha Suranjith",
+    "year": 2026,
+    "approved": true
+  },
+  "publication": "not approved; no GitHub/LinkedIn publication"
+}

@@ -1,0 +1,285 @@
+{
+  "id": "P01_INSPECTOR_WORKFLOW",
+  "name": "P01 | Evidence Inspector",
+  "active": false,
+  "nodes": [
+    {
+      "id": "319e60f4-72f2-5f03-91e7-aac7c7a4483b",
+      "name": "Inspect Controlled Demo Evidence",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "429c9473-08fa-52f6-a13d-6717d53f6a23",
+      "name": "List Scoped P01 Message IDs",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        224,
+        0
+      ],
+      "parameters": {
+        "method": "GET",
+        "authentication": "predefinedCredentialType",
+        "options": {
+          "timeout": 15000
+        },
+        "url": "https://gmail.googleapis.com/gmail/v1/users/me/messages",
+        "nodeCredentialType": "gmailOAuth2",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "q",
+              "value": "subject:P01-DEMO -in:sent -in:drafts -from:me"
+            },
+            {
+              "name": "maxResults",
+              "value": "100"
+            },
+            {
+              "name": "fields",
+              "value": "messages(id,threadId),resultSizeEstimate"
+            }
+          ]
+        }
+      },
+      "credentials": {
+        "gmailOAuth2": {
+          "name": "REMAP gmailOAuth2"
+        }
+      }
+    },
+    {
+      "id": "50506687-f894-529a-bae0-610ab4c54864",
+      "name": "List Scoped P01 Draft IDs",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        448,
+        0
+      ],
+      "parameters": {
+        "method": "GET",
+        "authentication": "predefinedCredentialType",
+        "options": {
+          "timeout": 15000
+        },
+        "url": "https://gmail.googleapis.com/gmail/v1/users/me/drafts",
+        "nodeCredentialType": "gmailOAuth2",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "q",
+              "value": "subject:P01-DEMO"
+            },
+            {
+              "name": "maxResults",
+              "value": "100"
+            },
+            {
+              "name": "fields",
+              "value": "drafts(id,message(id,threadId)),resultSizeEstimate"
+            }
+          ]
+        }
+      },
+      "credentials": {
+        "gmailOAuth2": {
+          "name": "REMAP gmailOAuth2"
+        }
+      }
+    },
+    {
+      "id": "abb46480-fb08-5f2a-be39-6999124fd026",
+      "name": "Read Typed Register and Metrics",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        672,
+        0
+      ],
+      "parameters": {
+        "method": "GET",
+        "authentication": "predefinedCredentialType",
+        "options": {
+          "timeout": 15000,
+          "queryParameterArrays": "repeat"
+        },
+        "url": "https://sheets.googleapis.com/v4/spreadsheets/P01_REGISTER_SPREADSHEET_ID",
+        "nodeCredentialType": "googleSheetsOAuth2Api",
+        "sendQuery": true,
+        "specifyQuery": "json",
+        "jsonQuery": "{\"ranges\":[\"'Email Register'!A1:U100\",\"Summary!B2:C19\"],\"includeGridData\":true,\"fields\":\"spreadsheetId,sheets(properties(sheetId,title),data(startRow,startColumn,rowData(values(userEnteredValue,effectiveValue,formattedValue))))\"}"
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "name": "REMAP googleSheetsOAuth2Api"
+        }
+      }
+    },
+    {
+      "id": "bed6b7d8-6c51-5fc5-98c1-c42a0e575d4b",
+      "name": "Expand Scoped Demo Draft IDs",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        700,
+        300
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const response=$input.first().json;return (response.drafts||[]).map(d=>({json:{draft_id:d.id,thread_id:d.message.threadId}}));"
+      }
+    },
+    {
+      "id": "6977167f-6411-5cf9-9004-9763c9be7ea7",
+      "name": "Read Scoped Demo Draft Content",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        924,
+        300
+      ],
+      "parameters": {
+        "resource": "draft",
+        "operation": "get",
+        "messageId": "={{ $json.draft_id }}",
+        "options": {
+          "downloadAttachments": false
+        }
+      },
+      "credentials": {
+        "gmailOAuth2": {
+          "name": "REMAP gmailOAuth2"
+        }
+      }
+    },
+    {
+      "id": "bd03d60f-b2b9-5982-a5c0-0120b6fefba7",
+      "name": "Expand Scoped Original IDs",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        450,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "return [...($input.first().json.messages||[]).map(m=>({json:{message_id:m.id}})),{json:{message_id:'REMAP_DEMO_MESSAGE_ID',control:true}}];"
+      }
+    },
+    {
+      "id": "097d2221-c863-53bf-99ab-0fb549379497",
+      "name": "Verify Scoped Original Metadata",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        680,
+        0
+      ],
+      "parameters": {
+        "resource": "message",
+        "operation": "get",
+        "messageId": "={{ $json.message_id }}",
+        "simple": false,
+        "options": {
+          "downloadAttachments": false
+        }
+      },
+      "credentials": {
+        "gmailOAuth2": {
+          "name": "REMAP gmailOAuth2"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Inspect Controlled Demo Evidence": {
+      "main": [
+        [
+          {
+            "node": "List Scoped P01 Message IDs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "List Scoped P01 Message IDs": {
+      "main": [
+        [
+          {
+            "node": "List Scoped P01 Draft IDs",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Expand Scoped Original IDs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "List Scoped P01 Draft IDs": {
+      "main": [
+        [
+          {
+            "node": "Read Typed Register and Metrics",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Expand Scoped Demo Draft IDs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Expand Scoped Demo Draft IDs": {
+      "main": [
+        [
+          {
+            "node": "Read Scoped Demo Draft Content",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Expand Scoped Original IDs": {
+      "main": [
+        [
+          {
+            "node": "Verify Scoped Original Metadata",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "nodeGroups": [
+    {
+      "id": "56bc3225-ed71-5810-8e14-14ef36d7aa14",
+      "name": "Original metadata",
+      "nodeNames": [
+        "Expand Scoped Original IDs",
+        "Verify Scoped Original Metadata"
+      ],
+      "description": "Read scoped fictional messages and preserve original labels; no downloads."
+    }
+  ],
+  "pinData": {}
+}

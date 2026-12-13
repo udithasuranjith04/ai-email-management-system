@@ -1,0 +1,128 @@
+{
+  "status": "portable template; historical source integration verified, new imports require rebinding",
+  "spreadsheet_name": "P01 — Intelligent Email Management Register",
+  "sheets": [
+    "Email Register",
+    "Summary"
+  ],
+  "header_row": 1,
+  "first_data_row": 2,
+  "headers": [
+    "Message ID",
+    "Thread ID",
+    "Received At",
+    "Processed At",
+    "Sender Email",
+    "Subject",
+    "Category",
+    "Priority",
+    "Department",
+    "Summary",
+    "Requires Reply",
+    "Manual Review",
+    "Draft Created",
+    "Draft ID",
+    "Processing Status",
+    "Execution ID",
+    "Processing Duration",
+    "Model Used",
+    "Error Code",
+    "Error Summary",
+    "Message Key"
+  ],
+  "match_columns": [
+    "Message Key"
+  ],
+  "cell_format": "RAW",
+  "body_storage": false,
+  "summary_formulas": [
+    [
+      "Total processed",
+      "=COUNTIFS('Email Register'!U2:U10001,\"P01_DEMO_MAILBOX:*\")"
+    ],
+    [
+      "Drafts created",
+      "=COUNTIFS('Email Register'!U2:U10001,\"P01_DEMO_MAILBOX:*\",'Email Register'!M2:M10001,TRUE)"
+    ],
+    [
+      "Manual review",
+      "=COUNTIFS('Email Register'!U2:U10001,\"P01_DEMO_MAILBOX:*\",'Email Register'!L2:L10001,TRUE)"
+    ],
+    [
+      "Failed records",
+      "=COUNTIFS('Email Register'!U2:U10001,\"P01_DEMO_MAILBOX:*\",'Email Register'!O2:O10001,\"failed\")"
+    ],
+    [
+      "Category: sales",
+      "=COUNTIFS('Email Register'!U2:U10001,\"P01_DEMO_MAILBOX:*\",'Email Register'!G2:G10001,\"sales\")"
+    ],
+    [
+      "Category: customer_support",
+      "=COUNTIFS('Email Register'!U2:U10001,\"P01_DEMO_MAILBOX:*\",'Email Register'!G2:G10001,\"customer_support\")"
+    ],
+    [
+      "Category: finance",
+      "=COUNTIFS('Email Register'!U2:U10001,\"P01_DEMO_MAILBOX:*\",'Email Register'!G2:G10001,\"finance\")"
+    ],
+    [
+      "Category: complaint",
+      "=COUNTIFS('Email Register'!U2:U10001,\"P01_DEMO_MAILBOX:*\",'Email Register'!G2:G10001,\"complaint\")"
+    ],
+    [
+      "Category: partnership",
+      "=COUNTIFS('Email Register'!U2:U10001,\"P01_DEMO_MAILBOX:*\",'Email Register'!G2:G10001,\"partnership\")"
+    ],
+    [
+      "Category: general",
+      "=COUNTIFS('Email Register'!U2:U10001,\"P01_DEMO_MAILBOX:*\",'Email Register'!G2:G10001,\"general\")"
+    ],
+    [
+      "Category: spam",
+      "=COUNTIFS('Email Register'!U2:U10001,\"P01_DEMO_MAILBOX:*\",'Email Register'!G2:G10001,\"spam\")"
+    ],
+    [
+      "Priority: high",
+      "=COUNTIFS('Email Register'!U2:U10001,\"P01_DEMO_MAILBOX:*\",'Email Register'!H2:H10001,\"high\")"
+    ],
+    [
+      "Priority: medium",
+      "=COUNTIFS('Email Register'!U2:U10001,\"P01_DEMO_MAILBOX:*\",'Email Register'!H2:H10001,\"medium\")"
+    ],
+    [
+      "Priority: low",
+      "=COUNTIFS('Email Register'!U2:U10001,\"P01_DEMO_MAILBOX:*\",'Email Register'!H2:H10001,\"low\")"
+    ]
+  ],
+  "formatting": {
+    "freeze_rows": 1,
+    "urgent_condition": "Priority = high",
+    "review_condition": "Manual Review = TRUE",
+    "font": "Helvetica Neue",
+    "header_fill": "#F2F2F2"
+  },
+  "create_node": {
+    "type": "n8n-nodes-base.googleSheets",
+    "typeVersion": 4.7,
+    "parameters": {
+      "resource": "spreadsheet",
+      "operation": "create",
+      "title": "P01 — Intelligent Email Management Register",
+      "sheetsUi": {
+        "sheetValues": [
+          {
+            "title": "Email Register"
+          },
+          {
+            "title": "Summary"
+          }
+        ]
+      },
+      "options": {}
+    }
+  },
+  "observed_business_rows": 13,
+  "security_fixture_rows_excluded_from_summary": 2,
+  "spreadsheet_id_placeholder": "P01_REGISTER_SPREADSHEET_ID",
+  "register_gid_placeholder": 1001,
+  "summary_gid_placeholder": 1002
+}

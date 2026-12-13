@@ -1,0 +1,248 @@
+{
+  "id": "P01_MUTEX_WORKFLOW",
+  "name": "P01 | Execution Mutex",
+  "active": false,
+  "nodes": [
+    {
+      "id": "9aca0626-b4ed-5655-968b-0e4b1cadf15b",
+      "name": "Mutex Request",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "inputSource": "passthrough"
+      }
+    },
+    {
+      "id": "d86aaebb-c1b0-5e4d-9b8e-936bd4c0268e",
+      "name": "Release Requested",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        272,
+        224
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.action }}",
+              "rightValue": "release",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "b0ba5ba2-376e-5196-a553-1b1a6cb29050",
+      "name": "Release Only Matching Owner",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        496,
+        128
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "P01_MUTEX_TABLE",
+          "cachedResultName": "P01 Execution Mutex"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "condition": "eq",
+              "keyValue": "1"
+            },
+            {
+              "keyName": "status",
+              "condition": "eq",
+              "keyValue": "locked"
+            },
+            {
+              "keyName": "owner",
+              "condition": "eq",
+              "keyValue": "={{ $json.owner }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "status": "available",
+            "owner": ""
+          }
+        },
+        "options": {}
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "id": "e2637613-0ab1-5e0c-bafa-59e286f0607d",
+      "name": "Return Release Result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        128
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const r=$input.first().json;return [{json:{released:r.status==='available',owner:$('Mutex Request').first().json.owner,service_execution_id:String($execution.id)}}];"
+      }
+    },
+    {
+      "id": "9a5d8e32-bec2-54ee-a2b2-c1f5c23bf580",
+      "name": "Compare and Set Available Mutex",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        496,
+        320
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "P01_MUTEX_TABLE",
+          "cachedResultName": "P01 Execution Mutex"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "condition": "eq",
+              "keyValue": "1"
+            },
+            {
+              "keyName": "status",
+              "condition": "eq",
+              "keyValue": "available"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "status": "locked",
+            "owner": "={{ $json.owner }}",
+            "acquired_at": "={{ $now.toISO() }}"
+          }
+        },
+        "options": {}
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "id": "d163917a-ec75-5b02-9080-9487d5dc77da",
+      "name": "Return Ownership",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        320
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const request=$('Mutex Request').first().json;const r=$input.first().json;return [{json:{owner:request.owner,acquired:r.status==='locked'&&r.owner===request.owner,mutex_status:r.status||'busy',service_execution_id:String($execution.id)}}];"
+      }
+    }
+  ],
+  "connections": {
+    "Mutex Request": {
+      "main": [
+        [
+          {
+            "node": "Release Requested",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Release Requested": {
+      "main": [
+        [
+          {
+            "node": "Release Only Matching Owner",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Compare and Set Available Mutex",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Release Only Matching Owner": {
+      "main": [
+        [
+          {
+            "node": "Return Release Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compare and Set Available Mutex": {
+      "main": [
+        [
+          {
+            "node": "Return Ownership",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionTimeout": 30,
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromAList",
+    "callerIds": "P01_MAIN_WORKFLOW,P01_RUNNER_WORKFLOW,P01_ATOMIC_WORKFLOW,P01_ERROR_WORKFLOW,P01_RECONCILE_WORKFLOW"
+  },
+  "nodeGroups": [
+    {
+      "id": "cc645e76-8be8-562d-aa3e-41a7365d24af",
+      "name": "Control P01 Ownership",
+      "nodeNames": [
+        "Release Requested",
+        "Compare and Set Available Mutex",
+        "Release Only Matching Owner",
+        "Return Ownership",
+        "Return Release Result"
+      ],
+      "description": "A single pre-existing local row serializes P01 side effects; release requires the current owner."
+    }
+  ],
+  "pinData": {}
+}

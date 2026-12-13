@@ -1,0 +1,10 @@
+{
+  "concurrency": {
+    "id": "LIVE-13",
+    "category": "sales",
+    "priority": "medium",
+    "subject": "P01-DEMO CONCURRENT1 Sales inquiry",
+    "body": "Our fictional office is interested in administrative services. What requirements should we provide?"
+  },
+  "note": "Expected sales/medium was defined in the harness before insertion; original frozen evaluation is unchanged."
+}

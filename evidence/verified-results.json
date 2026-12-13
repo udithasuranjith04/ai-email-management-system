@@ -1,0 +1,95 @@
+{
+  "kind": "curated summary of accepted historical controlled evidence; raw execution logs deliberately excluded",
+  "date": "2026-12-13",
+  "original_evaluation": {
+    "kind": "real OpenAI classification evaluation; simulated downstream actions",
+    "count": 35,
+    "category_correct": 34,
+    "priority_correct": 35,
+    "structured_valid": 35,
+    "manual_review_count": 14,
+    "draft_eligible_count": 17,
+    "actual_gmail_drafts": 0,
+    "live_action_eligible": 0,
+    "batch_elapsed_ms": 96052,
+    "model_call_timing_ms": {
+      "mean": 2725.0857142857144,
+      "median": 2648,
+      "p95": 3364
+    },
+    "tokens": {
+      "input": 29296,
+      "output": 2893
+    },
+    "estimated_cost_usd": 0.0061302,
+    "estimated_cost_per_email_usd": 0.00017514857142857142,
+    "estimated_cost_per_1000_usd": 0.17514857142857143
+  },
+  "initial_live_cohort": {
+    "count": 10,
+    "category_correct": 8,
+    "priority_correct": 10,
+    "errors": [
+      "HTML service inquiry classified partnership instead of sales",
+      "Service outage classified complaint instead of customer_support"
+    ],
+    "corrections": "existing drafts and rows corrected in place; raw failures retained privately"
+  },
+  "affected_case_retest": {
+    "count": 2,
+    "category_correct": 2,
+    "priority_correct": 2,
+    "new_model_calls": true,
+    "cohort_combined_with_original": false
+  },
+  "final_live_snapshot": {
+    "business_register_rows": 13,
+    "drafts": 9,
+    "manual_review": 3,
+    "security_test_rows_excluded": 2
+  },
+  "reliability": {
+    "mutex_overlap": {
+      "contenders": 8,
+      "owners": 1,
+      "busy": 7
+    },
+    "main_overlap": {
+      "contenders": 2,
+      "processed": 1,
+      "busy": 1,
+      "drafts_created": 1,
+      "register_rows_created": 1
+    },
+    "partial_failure": "real draft created; deliberately injected logging fault; reactive handler ran; same saved draft reconciled without another draft",
+    "wrong_owner_release": "denied in native component test",
+    "ai_failure": "simulated metadata; real state operations, not provider outage"
+  },
+  "formula_protection": "actual RAW writes and typed-cell reads: formula-like sender/subject/summary/error values remained strings",
+  "draft_review": "nine saved drafts reviewed for original recipients, threads and unsupported factual claims",
+  "manual_isolation": "actual before/after Gmail draft and typed register snapshots unchanged for main Manual Trigger",
+  "performance": {
+    "kind": "actual integrated child latency includes Gmail retrieval, mutex, AI, Google side effects and release; excludes runner queue/poll delay; failure included in token cost but excluded from successful latency",
+    "calls": 13,
+    "successful_latency_n": 12,
+    "latency_ms": {
+      "mean": 11117,
+      "median": 10706,
+      "p95_nearest_rank": 13787,
+      "min": 9022,
+      "max": 13787
+    },
+    "input_tokens": 11841,
+    "output_tokens": 1136,
+    "estimated_usd": 0.00245775
+  },
+  "not_tested": [
+    "recurring Gmail trigger delivery",
+    "actual provider outage or 429",
+    "expired OAuth",
+    "ambiguous create-response loss",
+    "process termination recovery",
+    "multi-instance behavior",
+    "fresh-instance import round trip"
+  ]
+}

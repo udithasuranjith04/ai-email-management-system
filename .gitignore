@@ -1,0 +1,17 @@
+# Secrets and machine-local material
+.env*
+*.pem
+*.key
+*.p12
+*.sqlite*
+*.db
+.DS_Store
+node_modules/
+work/
+*.log
+# Generated checks remain reproducible; historical summaries live in evidence/
+tests/unit-results.json
+tests/deterministic-evaluation-replay.json
+tests/export-audit.json
+tests/reconciliation-boundary-review.json
+tests/security-scan.json

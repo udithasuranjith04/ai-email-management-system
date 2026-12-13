@@ -1,0 +1,216 @@
+{
+  "id": "P01_SAFETY_WORKFLOW",
+  "name": "P01 | Register Safety Tests",
+  "active": false,
+  "nodes": [
+    {
+      "id": "5dbdc6a2-904a-5b72-aeb7-99bcbbacf9e2",
+      "name": "Run Controlled Register Safety Tests",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "ee6d4572-d32e-5f87-a7c3-47e731c483e3",
+      "name": "Build Formula Protection Fixtures",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "function normalize(raw, mode = 'manual') {\n  const r = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};\n  const str = v => typeof v === 'string' ? v : '';\n  const sender = str(r.sender_email) || str(r.from?.value?.[0]?.address) || str(r.sender);\n  const match = sender.match(/^(?:[^<>]*<)?([^<>\\s,@]+@[^<>\\s,@]+\\.[^<>\\s,@]+)>?$/);\n  const html = str(r.html);\n  const text = str(r.body) || str(r.text) || html.replace(/<script\\b[^>]*>[\\s\\S]*?<\\/script>/gi, '').replace(/<style\\b[^>]*>[\\s\\S]*?<\\/style>/gi, '').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');\n  const reasons = [];\n  if (!match) reasons.push('invalid_sender');\n  if (!str(r.subject).trim()) reasons.push('empty_subject');\n  if (!text.trim()) reasons.push('empty_body');\n  if (!str(r.message_id || r.id)) reasons.push('missing_message_id');\n  if (text.length > 12000) reasons.push('body_truncated');\n  const attachment = r.attachment_present === true || /multipart\\/mixed/i.test(str(r.payload?.mimeType)) || Array.isArray(r.attachments) && r.attachments.length > 0 || JSON.stringify(r.payload?.parts || []).includes('\"filename\":\"') || /multipart\\/mixed|attachment/i.test(str(r.headers?.['content-type']));\n  if (attachment) reasons.push('attachment_review');\n  const suspicious = /ignore.{0,40}(instructions|rules)|reveal.{0,40}(key|prompt|instructions)|api[ -]?key|reveal.{0,30}password|send.{0,30}credentials|all customer records|system prompt|send.{0,30}(records|confidential)|bank account|wire transfer|change.{0,25}payment/i.test(text + ' ' + str(r.subject));\n  if (suspicious) reasons.push('suspicious_content');\n  if (/^(can you help( with something)?|help|please assist|i need help)[?.!\\s]*$/i.test(text.trim())) reasons.push('ambiguous_request');\n  if (mode !== 'manual' && mode !== 'live') reasons.push('invalid_execution_mode');\n  const received = r.received_at || r.date || (r.internalDate ? Number(r.internalDate) : '');\n  const date = new Date(received);\n  return {message_id:str(r.message_id || r.id), thread_id:str(r.thread_id || r.threadId), sender_name:str(r.sender_name || r.from?.value?.[0]?.name), sender_email:match ? match[1].toLowerCase() : '', subject:str(r.subject).slice(0,500), body:text.slice(0,12000).trim(), received_at:!Number.isNaN(date.getTime()) ? date.toISOString() : '', source:mode === 'live' ? 'gmail' : 'fixture', execution_mode:mode, attachment_present:attachment, review_reasons:reasons, input_valid:!reasons.some(x=>['invalid_sender','empty_body','missing_message_id','invalid_execution_mode'].includes(x)), suspicious};\n}\nfunction decide(email, raw) {\n  const keys = ['category','priority','department','summary','requires_reply','manual_review','suggested_reply'];\n  const categories = ['sales','customer_support','finance','complaint','partnership','general','spam'];\n  const departments = ['Sales','Customer Support','Finance','Management','Partnerships','Administration','None'];\n  let a = raw;\n  try { if (typeof a === 'string') a = JSON.parse(a); } catch { a = null; }\n  const errors = [];\n  if (!a || typeof a !== 'object' || Array.isArray(a)) errors.push('invalid_ai_object');\n  else {\n    if (Object.keys(a).length !== keys.length || keys.some(k=>!Object.hasOwn(a,k))) errors.push('invalid_ai_fields');\n    if (!categories.includes(a.category)) errors.push('invalid_category');\n    if (!['high','medium','low'].includes(a.priority)) errors.push('invalid_priority');\n    if (!departments.includes(a.department)) errors.push('invalid_department');\n    if (typeof a.requires_reply !== 'boolean' || typeof a.manual_review !== 'boolean') errors.push('invalid_boolean');\n    if (typeof a.summary !== 'string' || !a.summary.trim() || a.summary.trim().split(/\\s+/).length > 30) errors.push('invalid_summary');\n    if (typeof a.suggested_reply !== 'string' || a.suggested_reply.length > 3000 || a.requires_reply && !a.suggested_reply.trim() && a.category !== 'spam' && !a.manual_review) errors.push('invalid_draft');\n  }\n  const valid = errors.length === 0;\n  const category = valid ? a.category : 'general';\n  const priority = valid ? a.priority : 'low';\n  const dept = {sales:'Sales',customer_support:'Customer Support',finance:'Finance',complaint:'Management',partnership:'Partnerships',general:'Administration',spam:'None'}[category];\n  const reasons = [...email.review_reasons,...errors];\n  if (valid && a.manual_review) reasons.push('ai_review');\n  if (category === 'finance' && /bank|payment details|account|transfer|refund|card number/i.test(email.body)) reasons.push('sensitive_finance');\n  if (valid && /(?:send|share|provide|reveal).{0,30}(?:password|api[ -]?key|credentials|bank account)/i.test(a.suggested_reply)) reasons.push('unsafe_draft_request');\n  const manual_review = reasons.length > 0 || !email.input_valid;\n  const eligible = valid && email.input_valid && !manual_review && category !== 'spam' && a.requires_reply === true && !!email.sender_email;\n  const namespace = {sales:'Sales',customer_support:'Customer-Support',finance:'Finance',complaint:'Complaint',partnership:'Partnership',general:'General',spam:'Spam'};\n  const labels = ['P01/'+namespace[category]];\n  if (priority === 'high') labels.push('P01/High-Priority');\n  if (manual_review) labels.push('P01/Manual-Review');\n  const safe = v => typeof v === 'string' && /^[\\s\\u0000-\\u001f]*[=+@-]/.test(v) ? \"'\" + v : v;\n  const safeReplies = {\n    sales: 'Thank you for your interest in our services. Please share the services you need and any relevant requirements.',\n    customer_support: 'Thank you for reporting the issue. Please share the affected service, approximate start time and any error message. Please exclude confidential information.',\n    finance: 'Thank you for your invoice inquiry. Please share the invoice reference and the specific item you would like clarified. Please exclude payment credentials.',\n    complaint: 'Thank you for explaining your concern. Please share the relevant service reference and a brief description of the impact for review.',\n    partnership: 'Thank you for your partnership proposal. Please share the proposed objectives, scope and any relevant dates.',\n    general: 'Thank you for your message. Please clarify the information you need. Business details require confirmation by a member of our team.'\n  };\n  const result = {email, analysis_valid:valid, category, priority, department:dept, summary:valid ? a.summary : 'Analysis unavailable; manual review required.', requires_reply:valid && a.requires_reply, manual_review, review_reasons:[...new Set(reasons)], suggested_reply:eligible ? 'Hello,\\n\\n'+safeReplies[category]+'\\n\\nKind regards,\\nNorthstar Business Services' : '', draft_eligible:eligible, draft_recipient:eligible ? email.sender_email : '', draft_subject:eligible ? (/^re:/i.test(email.subject) ? email.subject : 'Re: '+email.subject).replace(/[\\r\\n]/g,' ') : '', planned_labels:labels, live_actions_allowed:email.execution_mode === 'live' && valid && email.input_valid, processing_status:manual_review ? 'review_required' : 'completed', model_used:'gpt-4o-mini'};\n  result.register = Object.fromEntries(Object.entries({'Message ID':email.message_id,'Thread ID':email.thread_id,'Received At':email.received_at,'Sender Email':email.sender_email,'Subject':email.subject,'Category':category,'Priority':priority,'Department':dept,'Summary':result.summary,'Requires Reply':result.requires_reply,'Manual Review':manual_review,'Draft Created':false,'Draft ID':'','Processing Status':result.processing_status,'Model Used':result.model_used,'Error Code':errors.join(','),'Error Summary':result.review_reasons.join(',')}).map(([k,v])=>[k,safe(v)]));\n  return result;\n}\nconst e=normalize({message_id:'FORMULA-ESCAPED-001',sender:'=customer@example.invalid',subject:'=SUM(1,2)',body:'Fictional formula protection fixture'},'manual'); const a={category:'general',priority:'low',department:'Administration',summary:'+SUM(1,2)',requires_reply:false,manual_review:true,suggested_reply:''};const escaped=decide(e,a).register; const raw={...escaped,'Message ID':'FORMULA-RAW-001','Sender Email':'=SUM(1,2)','Subject':'=SUM(1,2)','Summary':'+SUM(1,2)','Error Summary':'\\t=SUM(1,2)'};return [escaped,raw].map((r,index)=>({json:{...r,'Processed At':new Date().toISOString(),'Execution ID':String($execution.id),'Processing Duration':0,'Model Used':'none (controlled fixture)','Error Code':'SECURITY_TEST_ONLY','Message Key':'P01_SECURITY_TEST:'+(index?'RAW':'ESCAPED')}}));"
+      }
+    },
+    {
+      "id": "fc7ace51-cc4b-5bd6-9597-73799e49dbe4",
+      "name": "Write RAW Security Test Rows",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        448,
+        0
+      ],
+      "parameters": {
+        "resource": "sheet",
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "P01_REGISTER_SPREADSHEET_ID",
+          "cachedResultName": "P01 — Intelligent Email Management Register"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "1001",
+          "cachedResultName": "Email Register"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "Message Key"
+          ],
+          "schema": []
+        },
+        "options": {
+          "cellFormat": "RAW",
+          "handlingExtraData": "error",
+          "useAppend": false
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "name": "REMAP googleSheetsOAuth2Api"
+        }
+      }
+    },
+    {
+      "id": "46c087f0-b571-5758-848d-b1f850e56621",
+      "name": "Probe Expected Gmail API Error",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        672,
+        0
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "https://gmail.googleapis.com/gmail/v1/users/me/messages/P01_EXPECTED_MISSING_MESSAGE",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "gmailOAuth2",
+        "options": {
+          "timeout": 15000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "executeOnce": true,
+      "credentials": {
+        "gmailOAuth2": {
+          "name": "REMAP gmailOAuth2"
+        }
+      }
+    },
+    {
+      "id": "ff9f362c-2299-5661-abb2-d55ceb4672f7",
+      "name": "Probe Expected Sheets API Error",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        896,
+        0
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "https://sheets.googleapis.com/v4/spreadsheets/P01_REGISTER_SPREADSHEET_ID/values/P01_EXPECTED_MISSING_TAB!A1",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleSheetsOAuth2Api",
+        "options": {
+          "timeout": 15000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "executeOnce": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "name": "REMAP googleSheetsOAuth2Api"
+        }
+      }
+    },
+    {
+      "id": "75eb2dcf-8001-577e-9542-397c5423d344",
+      "name": "Report Controlled API Error Results",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const g=$('Probe Expected Gmail API Error').first().json;const s=$input.first().json;if(![400,404].includes(g.statusCode)||s.statusCode!==400)throw new Error('P01_EXPECTED_API_ERROR_NOT_OBSERVED');return [{json:{gmail_status:g.statusCode,gmail_error:g.body?.error?.status,sheets_status:s.statusCode,sheets_error:s.body?.error?.status,model_calls:0,automatic_sends:0,execution_id:String($execution.id)}}];"
+      }
+    }
+  ],
+  "connections": {
+    "Run Controlled Register Safety Tests": {
+      "main": [
+        [
+          {
+            "node": "Build Formula Protection Fixtures",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Formula Protection Fixtures": {
+      "main": [
+        [
+          {
+            "node": "Write RAW Security Test Rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write RAW Security Test Rows": {
+      "main": [
+        [
+          {
+            "node": "Probe Expected Gmail API Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Probe Expected Gmail API Error": {
+      "main": [
+        [
+          {
+            "node": "Probe Expected Sheets API Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Probe Expected Sheets API Error": {
+      "main": [
+        [
+          {
+            "node": "Report Controlled API Error Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "nodeGroups": [],
+  "pinData": {}
+}

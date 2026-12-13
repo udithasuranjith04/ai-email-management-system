@@ -1,0 +1,105 @@
+{
+  "processing": {
+    "name": "P01 Processing State",
+    "columns": [
+      [
+        "message_key",
+        "string"
+      ],
+      [
+        "status",
+        "string"
+      ],
+      [
+        "execution_id",
+        "string"
+      ],
+      [
+        "draft_id",
+        "string"
+      ],
+      [
+        "draft_attempted",
+        "boolean"
+      ],
+      [
+        "labels_applied",
+        "boolean"
+      ],
+      [
+        "register_written",
+        "boolean"
+      ],
+      [
+        "error_code",
+        "string"
+      ],
+      [
+        "updated_at",
+        "date"
+      ],
+      [
+        "register_json",
+        "string"
+      ]
+    ],
+    "placeholder_id": "P01_PROCESSING_TABLE"
+  },
+  "isolated_tests": {
+    "name": "P01 Isolated Reliability Test State",
+    "columns": [
+      [
+        "message_key",
+        "string"
+      ],
+      [
+        "status",
+        "string"
+      ],
+      [
+        "draft_attempted",
+        "boolean"
+      ],
+      [
+        "draft_id",
+        "string"
+      ]
+    ],
+    "placeholder_id": "P01_TEST_TABLE"
+  },
+  "states": [
+    "received",
+    "processing",
+    "completed",
+    "review_required",
+    "failed",
+    "reconciliation_required"
+  ],
+  "atomic_claim": "conditional native update: verified on this instance with eight mutex and two main-workflow overlapping executions; no exactly-once guarantee",
+  "mutex": {
+    "name": "P01 Execution Mutex",
+    "columns": [
+      [
+        "status",
+        "string"
+      ],
+      [
+        "owner",
+        "string"
+      ],
+      [
+        "acquired_at",
+        "date"
+      ]
+    ],
+    "required_seed": {
+      "id": 1,
+      "status": "available",
+      "owner": ""
+    },
+    "claim": "conditional UPDATE id=1 AND status=available; verify returned owner",
+    "release": "conditional UPDATE id=1 AND status=locked AND owner=requesting_execution",
+    "lease_expiry": false,
+    "placeholder_id": "P01_MUTEX_TABLE"
+  }
+}
