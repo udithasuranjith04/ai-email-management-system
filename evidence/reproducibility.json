@@ -1,0 +1,30 @@
+{
+  "source_commit": "ae31dab",
+  "kind": "fresh git archive offline reproduction; no provider calls",
+  "results": [
+    {
+      "script": "core.test.js",
+      "exit_code": 0
+    },
+    {
+      "script": "runtime-guards.test.js",
+      "exit_code": 0
+    },
+    {
+      "script": "acceptance-patches.test.js",
+      "exit_code": 0
+    },
+    {
+      "script": "replay-existing-evaluation.js",
+      "exit_code": 0
+    },
+    {
+      "script": "audit-exports.js",
+      "exit_code": 0
+    },
+    {
+      "script": "review-reconciliation-boundaries.js",
+      "exit_code": 0
+    }
+  ]
+}
