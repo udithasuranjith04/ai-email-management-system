@@ -1,6 +1,6 @@
 # Public contents — acceptance blocked
 
-Candidate patches and current incident/reporting are included for review, not as deployed success claims. No publication is authorized. Local infrastructure is ignored and must not be published or deleted.
+QA branch contains un-deployed candidates and unresolved incident reports. No publication is authorized. Local infrastructure remains ignored and must not be deleted or published. Exact tracked files:
 
 ```text
 .gitignore
@@ -24,6 +24,7 @@ docs/security.md
 docs/setup-guide.md
 docs/test-results.md
 docs/troubleshooting.md
+evidence/acceptance-local-checks.json
 evidence/latest-runtime-incident.json
 evidence/release-checks.json
 evidence/verified-results.json
@@ -58,4 +59,4 @@ workflows/supporting-workflows/reliability-workflow.json
 workflows/supporting-workflows/setup-workflow.json
 ```
 
-Historical verified summaries remain separate from the latest unresolved 503. See docs/runtime-acceptance-report.md. No raw execution logs or actual message/draft/resource IDs are added to public evidence.
+Historical summaries remain historical. See docs/runtime-acceptance-report.md. Generated local outputs/work are ignored. No raw sensitive execution logs, account credentials or actual instance resource identifiers are included in public evidence.
